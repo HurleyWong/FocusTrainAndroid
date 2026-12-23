@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+def appVersion = new Properties()
+rootProject.file("version.properties").withInputStream { appVersion.load(it) }
+
+android {
+    namespace 'cn.focustrain.journey'
+    compileSdk = 37
+    defaultConfig {
+        applicationId 'cn.focustrain.journey'
+        minSdk 29
+        targetSdk 36
+        versionCode appVersion.VERSION_CODE.toInteger()
+        versionName appVersion.VERSION_NAME
+    }
+    buildTypes {
+        preview {
+            initWith release
+            signingConfig signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            matchingFallbacks = ['release']
+        }
+    }
+    androidResources { noCompress += "atlas" }
+    buildFeatures { compose true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2025.10.01')
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended:1.7.8'
+    implementation 'androidx.activity:activity-compose:1.11.0'
+    testImplementation 'junit:junit:4.13.2'
+}

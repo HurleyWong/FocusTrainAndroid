@@ -1,0 +1,6 @@
+graph0.bin 4673 6641 682
+SCC [(np.int32(0), 668), (np.int32(1), 9)]
+unsnapped ['重庆', '黄石东', '深圳西', '渭南南', '庆阳山']
+small components ['海口东', '海口', '三亚', '琼海', '文昌', '万宁', '东方', '乐东', '陵水']
+duplicated nodes []
+reachable 445628 of 464442

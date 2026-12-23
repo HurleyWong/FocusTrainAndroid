@@ -1,0 +1,6 @@
+graph1.bin 27434 40611 682
+SCC [(np.int32(0), 671), (np.int32(1), 9)]
+unsnapped ['渭南南', '庆阳山']
+small components ['海口东', '海口', '三亚', '琼海', '文昌', '万宁', '东方', '乐东', '陵水']
+duplicated nodes []
+reachable 449642 of 464442

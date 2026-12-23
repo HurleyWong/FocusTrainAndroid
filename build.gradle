@@ -1,0 +1,22 @@
+plugins {
+    id 'com.android.application' version '9.1.1' apply false
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.2.10' apply false
+}
+
+// Run on its own before a non-major release. Gradle reads the new version on the next invocation.
+tasks.register('bumpPatch') {
+    group = 'versioning'
+    description = 'Increment the final version component and Android versionCode'
+    def file = rootProject.file('version.properties')
+    doLast {
+        def v = new Properties()
+        file.withInputStream { v.load(it) }
+        def numbers = v.VERSION_NAME.split('\\.')
+        assert numbers.length == 3
+        numbers[2] = (numbers[2].toInteger() + 1).toString()
+        def name = numbers.join('.')
+        def code = v.VERSION_CODE.toInteger() + 1
+        file.setText("VERSION_NAME=${name}\nVERSION_CODE=${code}\n", 'UTF-8')
+        println "Next version ${name} (${code})"
+    }
+}

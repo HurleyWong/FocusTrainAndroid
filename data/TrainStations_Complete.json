@@ -1,0 +1,6414 @@
+{
+  "updateTime": "2025-09-06 21:00:21",
+  "version": "4.0",
+  "description": "全国火车站数据 - 从12306官网爬取的最新数据",
+  "totalCities": 326,
+  "totalStations": 687,
+  "unmatchedStations": 0,
+  "cities": [
+    {
+      "cityName": "北京",
+      "provinceName": "北京市",
+      "stationCount": 8,
+      "stations": [
+        {
+          "name": "北京北",
+          "code": "VAP",
+          "pinyin": "beijingbei",
+          "pinyinFull": "bjb"
+        },
+        {
+          "name": "北京东",
+          "code": "BOP",
+          "pinyin": "beijingdong",
+          "pinyinFull": "bjd"
+        },
+        {
+          "name": "北京",
+          "code": "BJP",
+          "pinyin": "beijing",
+          "pinyinFull": "bj"
+        },
+        {
+          "name": "北京南",
+          "code": "VNP",
+          "pinyin": "beijingnan",
+          "pinyinFull": "bjn"
+        },
+        {
+          "name": "北京大兴",
+          "code": "IPP",
+          "pinyin": "beijingdaxing",
+          "pinyinFull": "bjdx"
+        },
+        {
+          "name": "北京西",
+          "code": "BXP",
+          "pinyin": "beijingxi",
+          "pinyinFull": "bjx"
+        },
+        {
+          "name": "北京朝阳",
+          "code": "IFP",
+          "pinyin": "beijingchaoyang",
+          "pinyinFull": "bjcy"
+        },
+        {
+          "name": "北京丰台",
+          "code": "FTP",
+          "pinyin": "beijingfengtai",
+          "pinyinFull": "bjft"
+        }
+      ]
+    },
+    {
+      "cityName": "天津",
+      "provinceName": "天津市",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "天津北",
+          "code": "TBP",
+          "pinyin": "tianjinbei",
+          "pinyinFull": "tjb"
+        },
+        {
+          "name": "天津",
+          "code": "TJP",
+          "pinyin": "tianjin",
+          "pinyinFull": "tj"
+        },
+        {
+          "name": "天津南",
+          "code": "TIP",
+          "pinyin": "tianjinnan",
+          "pinyinFull": "tjn"
+        },
+        {
+          "name": "天津西",
+          "code": "TXP",
+          "pinyin": "tianjinxi",
+          "pinyinFull": "tjx"
+        }
+      ]
+    },
+    {
+      "cityName": "上海",
+      "provinceName": "上海市",
+      "stationCount": 5,
+      "stations": [
+        {
+          "name": "上海",
+          "code": "SHH",
+          "pinyin": "shanghai",
+          "pinyinFull": "sh"
+        },
+        {
+          "name": "上海南",
+          "code": "SNH",
+          "pinyin": "shanghainan",
+          "pinyinFull": "shn"
+        },
+        {
+          "name": "上海虹桥",
+          "code": "AOH",
+          "pinyin": "shanghaihongqiao",
+          "pinyinFull": "shhq"
+        },
+        {
+          "name": "上海西",
+          "code": "SXH",
+          "pinyin": "shanghaixi",
+          "pinyinFull": "shx"
+        },
+        {
+          "name": "上海松江",
+          "code": "IMH",
+          "pinyin": "shanghaisongjiang",
+          "pinyinFull": "shsj"
+        }
+      ]
+    },
+    {
+      "cityName": "重庆",
+      "provinceName": "重庆市",
+      "stationCount": 5,
+      "stations": [
+        {
+          "name": "重庆北",
+          "code": "CUW",
+          "pinyin": "chongqingbei",
+          "pinyinFull": "cqb"
+        },
+        {
+          "name": "重庆东",
+          "code": "COE",
+          "pinyin": "chongqingdong",
+          "pinyinFull": "cqd"
+        },
+        {
+          "name": "重庆",
+          "code": "CQW",
+          "pinyin": "chongqing",
+          "pinyinFull": "cq"
+        },
+        {
+          "name": "重庆南",
+          "code": "CRW",
+          "pinyin": "chongqingnan",
+          "pinyinFull": "cqn"
+        },
+        {
+          "name": "重庆西",
+          "code": "CXW",
+          "pinyin": "chongqingxi",
+          "pinyinFull": "cqx"
+        }
+      ]
+    },
+    {
+      "cityName": "石家庄市",
+      "provinceName": "河北省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "石家庄北",
+          "code": "VVP",
+          "pinyin": "shijiazhuangbei",
+          "pinyinFull": "sjzb"
+        },
+        {
+          "name": "石家庄东",
+          "code": "SXP",
+          "pinyin": "shijiazhuangdong",
+          "pinyinFull": "sjzd"
+        },
+        {
+          "name": "石家庄",
+          "code": "SJP",
+          "pinyin": "shijiazhuang",
+          "pinyinFull": "sjz"
+        }
+      ]
+    },
+    {
+      "cityName": "唐山市",
+      "provinceName": "河北省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "唐山北",
+          "code": "FUP",
+          "pinyin": "tangshanbei",
+          "pinyinFull": "tsb"
+        },
+        {
+          "name": "唐山",
+          "code": "TSP",
+          "pinyin": "tangshan",
+          "pinyinFull": "ts"
+        },
+        {
+          "name": "唐山西",
+          "code": "TSI",
+          "pinyin": "tangshanxi",
+          "pinyinFull": "tsx"
+        }
+      ]
+    },
+    {
+      "cityName": "秦皇岛市",
+      "provinceName": "河北省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "秦皇岛",
+          "code": "QTP",
+          "pinyin": "qinhuangdao",
+          "pinyinFull": "qhd"
+        }
+      ]
+    },
+    {
+      "cityName": "邯郸市",
+      "provinceName": "河北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "邯郸",
+          "code": "HDP",
+          "pinyin": "handan",
+          "pinyinFull": "hd"
+        },
+        {
+          "name": "邯郸东",
+          "code": "HPP",
+          "pinyin": "handandong",
+          "pinyinFull": "hdd"
+        }
+      ]
+    },
+    {
+      "cityName": "邢台市",
+      "provinceName": "河北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "邢台东",
+          "code": "EDP",
+          "pinyin": "xingtaidong",
+          "pinyinFull": "xtd"
+        },
+        {
+          "name": "邢台",
+          "code": "XTP",
+          "pinyin": "xingtai",
+          "pinyinFull": "xt"
+        }
+      ]
+    },
+    {
+      "cityName": "保定市",
+      "provinceName": "河北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "保定东",
+          "code": "BMP",
+          "pinyin": "baodingdong",
+          "pinyinFull": "bdd"
+        },
+        {
+          "name": "保定",
+          "code": "BDP",
+          "pinyin": "baoding",
+          "pinyinFull": "bd"
+        }
+      ]
+    },
+    {
+      "cityName": "张家口市",
+      "provinceName": "河北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "张家口",
+          "code": "ZMP",
+          "pinyin": "zhangjiakou",
+          "pinyinFull": "zjk"
+        },
+        {
+          "name": "张家口南",
+          "code": "IXP",
+          "pinyin": "zhangjiakounan",
+          "pinyinFull": "zjkn"
+        }
+      ]
+    },
+    {
+      "cityName": "承德市",
+      "provinceName": "河北省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "承德",
+          "code": "CDP",
+          "pinyin": "chengde",
+          "pinyinFull": "cd"
+        },
+        {
+          "name": "承德南",
+          "code": "IVP",
+          "pinyin": "chengdenan",
+          "pinyinFull": "cdn"
+        },
+        {
+          "name": "承德县北",
+          "code": "IYP",
+          "pinyin": "chengdexianbei",
+          "pinyinFull": "cdxb"
+        },
+        {
+          "name": "承德东",
+          "code": "CCP",
+          "pinyin": "chengdedong",
+          "pinyinFull": "cdd"
+        }
+      ]
+    },
+    {
+      "cityName": "沧州市",
+      "provinceName": "河北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "沧州",
+          "code": "COP",
+          "pinyin": "cangzhou",
+          "pinyinFull": "cz"
+        },
+        {
+          "name": "沧州西",
+          "code": "CBP",
+          "pinyin": "cangzhouxi",
+          "pinyinFull": "czx"
+        }
+      ]
+    },
+    {
+      "cityName": "廊坊市",
+      "provinceName": "河北省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "廊坊",
+          "code": "LJP",
+          "pinyin": "langfang",
+          "pinyinFull": "lf"
+        },
+        {
+          "name": "廊坊北",
+          "code": "LBI",
+          "pinyin": "langfangbei",
+          "pinyinFull": "lfb"
+        },
+        {
+          "name": "廊坊西",
+          "code": "LFI",
+          "pinyin": "langfangxi",
+          "pinyinFull": "lfx"
+        }
+      ]
+    },
+    {
+      "cityName": "衡水市",
+      "provinceName": "河北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "衡水北",
+          "code": "IHP",
+          "pinyin": "hengshuibei",
+          "pinyinFull": "hsb"
+        },
+        {
+          "name": "衡水",
+          "code": "HSP",
+          "pinyin": "hengshui",
+          "pinyinFull": "hs"
+        }
+      ]
+    },
+    {
+      "cityName": "太原市",
+      "provinceName": "山西省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "太原东",
+          "code": "TDV",
+          "pinyin": "taiyuandong",
+          "pinyinFull": "tyd"
+        },
+        {
+          "name": "太原南",
+          "code": "TNV",
+          "pinyin": "taiyuannan",
+          "pinyinFull": "tyn"
+        },
+        {
+          "name": "太原",
+          "code": "TYV",
+          "pinyin": "taiyuan",
+          "pinyinFull": "ty"
+        }
+      ]
+    },
+    {
+      "cityName": "大同市",
+      "provinceName": "山西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "大同南",
+          "code": "DMV",
+          "pinyin": "datongnan",
+          "pinyinFull": "dtn"
+        },
+        {
+          "name": "大同",
+          "code": "DTV",
+          "pinyin": "datong",
+          "pinyinFull": "dt"
+        }
+      ]
+    },
+    {
+      "cityName": "阳泉市",
+      "provinceName": "山西省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "阳泉北",
+          "code": "YPP",
+          "pinyin": "yangquanbei",
+          "pinyinFull": "yqb"
+        },
+        {
+          "name": "阳泉东",
+          "code": "AYP",
+          "pinyin": "yangquandong",
+          "pinyinFull": "yqd"
+        },
+        {
+          "name": "阳泉曲",
+          "code": "YYV",
+          "pinyin": "yangquanqu",
+          "pinyinFull": "yqq"
+        },
+        {
+          "name": "阳泉",
+          "code": "AQP",
+          "pinyin": "yangquan",
+          "pinyinFull": "yq"
+        }
+      ]
+    },
+    {
+      "cityName": "长治市",
+      "provinceName": "山西省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "长治北",
+          "code": "CBF",
+          "pinyin": "changzhibei",
+          "pinyinFull": "czb"
+        },
+        {
+          "name": "长治东",
+          "code": "CUF",
+          "pinyin": "changzhidong",
+          "pinyinFull": "czd"
+        },
+        {
+          "name": "长治",
+          "code": "CZF",
+          "pinyin": "changzhi",
+          "pinyinFull": "cz"
+        },
+        {
+          "name": "长治南",
+          "code": "CAF",
+          "pinyin": "changzhinan",
+          "pinyinFull": "czn"
+        }
+      ]
+    },
+    {
+      "cityName": "晋城市",
+      "provinceName": "山西省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "晋城东",
+          "code": "JGF",
+          "pinyin": "jinchengdong",
+          "pinyinFull": "jcd"
+        },
+        {
+          "name": "晋城",
+          "code": "JCF",
+          "pinyin": "jincheng",
+          "pinyinFull": "jc"
+        },
+        {
+          "name": "晋城北",
+          "code": "JEF",
+          "pinyin": "jinchengbei",
+          "pinyinFull": "jcb"
+        }
+      ]
+    },
+    {
+      "cityName": "朔州市",
+      "provinceName": "山西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "朔州",
+          "code": "SUV",
+          "pinyin": "shuozhou",
+          "pinyinFull": "sz"
+        },
+        {
+          "name": "朔州东",
+          "code": "OZV",
+          "pinyin": "shuozhoudong",
+          "pinyinFull": "szd"
+        }
+      ]
+    },
+    {
+      "cityName": "晋中市",
+      "provinceName": "山西省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "晋中",
+          "code": "JZV",
+          "pinyin": "jinzhong",
+          "pinyinFull": "jz"
+        }
+      ]
+    },
+    {
+      "cityName": "运城市",
+      "provinceName": "山西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "运城北",
+          "code": "ABV",
+          "pinyin": "yunchengbei",
+          "pinyinFull": "ycb"
+        },
+        {
+          "name": "运城",
+          "code": "YNV",
+          "pinyin": "yuncheng",
+          "pinyinFull": "yc"
+        }
+      ]
+    },
+    {
+      "cityName": "忻州市",
+      "provinceName": "山西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "忻州",
+          "code": "XXV",
+          "pinyin": "xinzhou",
+          "pinyinFull": "xz"
+        },
+        {
+          "name": "忻州西",
+          "code": "IXV",
+          "pinyin": "xinzhouxi",
+          "pinyinFull": "xzx"
+        }
+      ]
+    },
+    {
+      "cityName": "临汾市",
+      "provinceName": "山西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "临汾",
+          "code": "LFV",
+          "pinyin": "linfen",
+          "pinyinFull": "lf"
+        },
+        {
+          "name": "临汾西",
+          "code": "LXV",
+          "pinyin": "linfenxi",
+          "pinyinFull": "lfx"
+        }
+      ]
+    },
+    {
+      "cityName": "吕梁市",
+      "provinceName": "山西省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "吕梁",
+          "code": "LHV",
+          "pinyin": "lvliang",
+          "pinyinFull": "ll"
+        }
+      ]
+    },
+    {
+      "cityName": "呼和浩特市",
+      "provinceName": "内蒙古自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "呼和浩特东",
+          "code": "NDC",
+          "pinyin": "huhehaotedong",
+          "pinyinFull": "hhhtd"
+        },
+        {
+          "name": "呼和浩特",
+          "code": "HHC",
+          "pinyin": "huhehaote",
+          "pinyinFull": "hhht"
+        }
+      ]
+    },
+    {
+      "cityName": "包头市",
+      "provinceName": "内蒙古自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "包头东",
+          "code": "BDC",
+          "pinyin": "baotoudong",
+          "pinyinFull": "btd"
+        },
+        {
+          "name": "包头",
+          "code": "BTC",
+          "pinyin": "baotou",
+          "pinyinFull": "bt"
+        }
+      ]
+    },
+    {
+      "cityName": "乌海市",
+      "provinceName": "内蒙古自治区",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "乌海",
+          "code": "IAC",
+          "pinyin": "wuhai",
+          "pinyinFull": "wh"
+        },
+        {
+          "name": "乌海东",
+          "code": "WVC",
+          "pinyin": "wuhaidong",
+          "pinyinFull": "whd"
+        },
+        {
+          "name": "乌海西",
+          "code": "WXC",
+          "pinyin": "wuhaixi",
+          "pinyinFull": "whx"
+        }
+      ]
+    },
+    {
+      "cityName": "赤峰市",
+      "provinceName": "内蒙古自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "赤峰",
+          "code": "CID",
+          "pinyin": "chifeng",
+          "pinyinFull": "cf"
+        },
+        {
+          "name": "赤峰南",
+          "code": "CFD",
+          "pinyin": "chifengnan",
+          "pinyinFull": "cfn"
+        }
+      ]
+    },
+    {
+      "cityName": "通辽市",
+      "provinceName": "内蒙古自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "通辽",
+          "code": "TLD",
+          "pinyin": "tongliao",
+          "pinyinFull": "tl"
+        }
+      ]
+    },
+    {
+      "cityName": "鄂尔多斯市",
+      "provinceName": "内蒙古自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "鄂尔多斯",
+          "code": "EEC",
+          "pinyin": "eerduosi",
+          "pinyinFull": "eeds"
+        }
+      ]
+    },
+    {
+      "cityName": "巴彦淖尔市",
+      "provinceName": "内蒙古自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "巴彦淖尔",
+          "code": "FMC",
+          "pinyin": "bayannaoer",
+          "pinyinFull": "byne"
+        }
+      ]
+    },
+    {
+      "cityName": "乌兰察布市",
+      "provinceName": "内蒙古自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "乌兰察布",
+          "code": "WPC",
+          "pinyin": "wulanchabu",
+          "pinyinFull": "wlcb"
+        },
+        {
+          "name": "乌兰",
+          "code": "WIO",
+          "pinyin": "wulan",
+          "pinyinFull": "wl"
+        }
+      ]
+    },
+    {
+      "cityName": "兴安盟",
+      "provinceName": "内蒙古自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "兴安北",
+          "code": "XDZ",
+          "pinyin": "xinganbei",
+          "pinyinFull": "xab"
+        },
+        {
+          "name": "兴安",
+          "code": "XAZ",
+          "pinyin": "xingan",
+          "pinyinFull": "xa"
+        }
+      ]
+    },
+    {
+      "cityName": "沈阳市",
+      "provinceName": "辽宁省",
+      "stationCount": 5,
+      "stations": [
+        {
+          "name": "沈阳",
+          "code": "SYT",
+          "pinyin": "shenyang",
+          "pinyinFull": "sy"
+        },
+        {
+          "name": "沈阳北",
+          "code": "SBT",
+          "pinyin": "shenyangbei",
+          "pinyinFull": "syb"
+        },
+        {
+          "name": "沈阳东",
+          "code": "SDT",
+          "pinyin": "shenyangdong",
+          "pinyinFull": "syd"
+        },
+        {
+          "name": "沈阳南",
+          "code": "SOT",
+          "pinyin": "shenyangnan",
+          "pinyinFull": "syn"
+        },
+        {
+          "name": "沈阳西",
+          "code": "OOT",
+          "pinyin": "shenyangxi",
+          "pinyinFull": "syx"
+        }
+      ]
+    },
+    {
+      "cityName": "大连市",
+      "provinceName": "辽宁省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "大连北",
+          "code": "DFT",
+          "pinyin": "dalianbei",
+          "pinyinFull": "dlb"
+        },
+        {
+          "name": "大连",
+          "code": "DLT",
+          "pinyin": "dalian",
+          "pinyinFull": "dl"
+        },
+        {
+          "name": "大连西",
+          "code": "GZT",
+          "pinyin": "dalianxi",
+          "pinyinFull": "dlx"
+        },
+        {
+          "name": "五大连池",
+          "code": "WRB",
+          "pinyin": "wudalianchi",
+          "pinyinFull": "wdlc"
+        }
+      ]
+    },
+    {
+      "cityName": "鞍山市",
+      "provinceName": "辽宁省",
+      "stationCount": 5,
+      "stations": [
+        {
+          "name": "鞍山",
+          "code": "AST",
+          "pinyin": "anshan",
+          "pinyinFull": "as"
+        },
+        {
+          "name": "鞍山西",
+          "code": "AXT",
+          "pinyin": "anshanxi",
+          "pinyinFull": "asx"
+        },
+        {
+          "name": "马鞍山东",
+          "code": "OMH",
+          "pinyin": "maanshandong",
+          "pinyinFull": "masd"
+        },
+        {
+          "name": "马鞍山",
+          "code": "MAH",
+          "pinyin": "maanshan",
+          "pinyinFull": "mas"
+        },
+        {
+          "name": "马鞍",
+          "code": "MAE",
+          "pinyin": "maan",
+          "pinyinFull": "ma"
+        }
+      ]
+    },
+    {
+      "cityName": "抚顺市",
+      "provinceName": "辽宁省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "抚顺",
+          "code": "FET",
+          "pinyin": "fushun",
+          "pinyinFull": "fs"
+        }
+      ]
+    },
+    {
+      "cityName": "本溪市",
+      "provinceName": "辽宁省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "本溪",
+          "code": "BXT",
+          "pinyin": "benxi",
+          "pinyinFull": "bx"
+        },
+        {
+          "name": "本溪新城",
+          "code": "BVT",
+          "pinyin": "benxixincheng",
+          "pinyinFull": "bxxc"
+        }
+      ]
+    },
+    {
+      "cityName": "丹东市",
+      "provinceName": "辽宁省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "丹东",
+          "code": "DUT",
+          "pinyin": "dandong",
+          "pinyinFull": "dd"
+        },
+        {
+          "name": "丹东西",
+          "code": "RWT",
+          "pinyin": "dandongxi",
+          "pinyinFull": "ddx"
+        }
+      ]
+    },
+    {
+      "cityName": "锦州市",
+      "provinceName": "辽宁省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "锦州北",
+          "code": "JFT",
+          "pinyin": "jinzhoubei",
+          "pinyinFull": "jzb"
+        },
+        {
+          "name": "锦州",
+          "code": "JZD",
+          "pinyin": "jinzhou",
+          "pinyinFull": "jz"
+        },
+        {
+          "name": "锦州南",
+          "code": "JOD",
+          "pinyin": "jinzhounan",
+          "pinyinFull": "jzn"
+        }
+      ]
+    },
+    {
+      "cityName": "营口市",
+      "provinceName": "辽宁省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "营口东",
+          "code": "YGT",
+          "pinyin": "yingkoudong",
+          "pinyinFull": "ykd"
+        },
+        {
+          "name": "营口",
+          "code": "YKT",
+          "pinyin": "yingkou",
+          "pinyinFull": "yk"
+        }
+      ]
+    },
+    {
+      "cityName": "阜新市",
+      "provinceName": "辽宁省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "阜新",
+          "code": "FOT",
+          "pinyin": "fuxin",
+          "pinyinFull": "fx"
+        },
+        {
+          "name": "阜新南",
+          "code": "FXD",
+          "pinyin": "fuxinnan",
+          "pinyinFull": "fxn"
+        }
+      ]
+    },
+    {
+      "cityName": "辽阳市",
+      "provinceName": "辽宁省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "辽阳",
+          "code": "LYT",
+          "pinyin": "liaoyang",
+          "pinyinFull": "ly"
+        }
+      ]
+    },
+    {
+      "cityName": "盘锦市",
+      "provinceName": "辽宁省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "盘锦北",
+          "code": "PBD",
+          "pinyin": "panjinbei",
+          "pinyinFull": "pjb"
+        },
+        {
+          "name": "盘锦",
+          "code": "PVD",
+          "pinyin": "panjin",
+          "pinyinFull": "pj"
+        }
+      ]
+    },
+    {
+      "cityName": "铁岭市",
+      "provinceName": "辽宁省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "铁岭",
+          "code": "TLT",
+          "pinyin": "tieling",
+          "pinyinFull": "tl"
+        },
+        {
+          "name": "铁岭西",
+          "code": "PXT",
+          "pinyin": "tielingxi",
+          "pinyinFull": "tlx"
+        }
+      ]
+    },
+    {
+      "cityName": "朝阳市",
+      "provinceName": "辽宁省",
+      "stationCount": 5,
+      "stations": [
+        {
+          "name": "朝阳川",
+          "code": "CYL",
+          "pinyin": "chaoyangchuan",
+          "pinyinFull": "cyc"
+        },
+        {
+          "name": "朝阳湖",
+          "code": "CYE",
+          "pinyin": "chaoyanghu",
+          "pinyinFull": "cyh"
+        },
+        {
+          "name": "辽宁朝阳",
+          "code": "VET",
+          "pinyin": "liaoningchaoyang",
+          "pinyinFull": "lncy"
+        },
+        {
+          "name": "朝阳南",
+          "code": "CYD",
+          "pinyin": "chaoyangnan",
+          "pinyinFull": "cyn"
+        },
+        {
+          "name": "朝阳镇",
+          "code": "CZL",
+          "pinyin": "chaoyangzhen",
+          "pinyinFull": "cyz"
+        }
+      ]
+    },
+    {
+      "cityName": "葫芦岛市",
+      "provinceName": "辽宁省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "葫芦岛北",
+          "code": "HPD",
+          "pinyin": "huludaobei",
+          "pinyinFull": "hldb"
+        },
+        {
+          "name": "葫芦岛",
+          "code": "HLD",
+          "pinyin": "huludao",
+          "pinyinFull": "hld"
+        }
+      ]
+    },
+    {
+      "cityName": "长春市",
+      "provinceName": "吉林省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "长春",
+          "code": "CCT",
+          "pinyin": "changchun",
+          "pinyinFull": "cc"
+        },
+        {
+          "name": "长春南",
+          "code": "CET",
+          "pinyin": "changchunnan",
+          "pinyinFull": "ccn"
+        },
+        {
+          "name": "长春西",
+          "code": "CRT",
+          "pinyin": "changchunxi",
+          "pinyinFull": "ccx"
+        }
+      ]
+    },
+    {
+      "cityName": "吉林市",
+      "provinceName": "吉林省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "吉林",
+          "code": "JLL",
+          "pinyin": "jilin",
+          "pinyinFull": "jl"
+        }
+      ]
+    },
+    {
+      "cityName": "四平市",
+      "provinceName": "吉林省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "四平东",
+          "code": "PPT",
+          "pinyin": "sipingdong",
+          "pinyinFull": "spd"
+        },
+        {
+          "name": "四平",
+          "code": "SPT",
+          "pinyin": "siping",
+          "pinyinFull": "sp"
+        }
+      ]
+    },
+    {
+      "cityName": "辽源市",
+      "provinceName": "吉林省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "辽源",
+          "code": "LYL",
+          "pinyin": "liaoyuan",
+          "pinyinFull": "ly"
+        }
+      ]
+    },
+    {
+      "cityName": "通化市",
+      "provinceName": "吉林省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "通化",
+          "code": "THL",
+          "pinyin": "tonghua",
+          "pinyinFull": "th"
+        },
+        {
+          "name": "东通化",
+          "code": "DTL",
+          "pinyin": "dongtonghua",
+          "pinyinFull": "dth"
+        },
+        {
+          "name": "通化县",
+          "code": "TXL",
+          "pinyin": "tonghuaxian",
+          "pinyinFull": "thx"
+        }
+      ]
+    },
+    {
+      "cityName": "白山市",
+      "provinceName": "吉林省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "白山市",
+          "code": "HJL",
+          "pinyin": "baishanshi",
+          "pinyinFull": "bss"
+        },
+        {
+          "name": "长白山",
+          "code": "CUL",
+          "pinyin": "changbaishan",
+          "pinyinFull": "cbs"
+        },
+        {
+          "name": "长白山西",
+          "code": "SJL",
+          "pinyin": "changbaishanxi",
+          "pinyinFull": "cbsx"
+        }
+      ]
+    },
+    {
+      "cityName": "松原市",
+      "provinceName": "吉林省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "松原",
+          "code": "VYT",
+          "pinyin": "songyuan",
+          "pinyinFull": "sy"
+        }
+      ]
+    },
+    {
+      "cityName": "白城市",
+      "provinceName": "吉林省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "白城",
+          "code": "BCT",
+          "pinyin": "baicheng",
+          "pinyinFull": "bc"
+        }
+      ]
+    },
+    {
+      "cityName": "哈尔滨市",
+      "provinceName": "黑龙江省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "哈尔滨北",
+          "code": "HTB",
+          "pinyin": "haerbinbei",
+          "pinyinFull": "hebb"
+        },
+        {
+          "name": "哈尔滨",
+          "code": "HBB",
+          "pinyin": "haerbin",
+          "pinyinFull": "heb"
+        },
+        {
+          "name": "哈尔滨东",
+          "code": "VBB",
+          "pinyin": "haerbindong",
+          "pinyinFull": "hebd"
+        },
+        {
+          "name": "哈尔滨西",
+          "code": "VAB",
+          "pinyin": "haerbinxi",
+          "pinyinFull": "hebx"
+        }
+      ]
+    },
+    {
+      "cityName": "齐齐哈尔市",
+      "provinceName": "黑龙江省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "齐齐哈尔",
+          "code": "QHX",
+          "pinyin": "qiqihaer",
+          "pinyinFull": "qqhe"
+        },
+        {
+          "name": "齐齐哈尔南",
+          "code": "QNB",
+          "pinyin": "qiqihaernan",
+          "pinyinFull": "qqhen"
+        }
+      ]
+    },
+    {
+      "cityName": "鸡西市",
+      "provinceName": "黑龙江省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "鸡西",
+          "code": "JXB",
+          "pinyin": "jixi",
+          "pinyinFull": "jx"
+        },
+        {
+          "name": "鸡西西",
+          "code": "JAB",
+          "pinyin": "jixixi",
+          "pinyinFull": "jxx"
+        }
+      ]
+    },
+    {
+      "cityName": "鹤岗市",
+      "provinceName": "黑龙江省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "鹤岗",
+          "code": "HGB",
+          "pinyin": "hegang",
+          "pinyinFull": "hg"
+        }
+      ]
+    },
+    {
+      "cityName": "双鸭山市",
+      "provinceName": "黑龙江省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "双鸭山",
+          "code": "SSB",
+          "pinyin": "shuangyashan",
+          "pinyinFull": "sys"
+        },
+        {
+          "name": "双鸭山西",
+          "code": "OXB",
+          "pinyin": "shuangyashanxi",
+          "pinyinFull": "sysx"
+        }
+      ]
+    },
+    {
+      "cityName": "大庆市",
+      "provinceName": "黑龙江省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "大庆东",
+          "code": "LFX",
+          "pinyin": "daqingdong",
+          "pinyinFull": "dqd"
+        },
+        {
+          "name": "大庆",
+          "code": "DZX",
+          "pinyin": "daqing",
+          "pinyinFull": "dq"
+        },
+        {
+          "name": "大庆西",
+          "code": "RHX",
+          "pinyin": "daqingxi",
+          "pinyinFull": "dqx"
+        }
+      ]
+    },
+    {
+      "cityName": "伊春市",
+      "provinceName": "黑龙江省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "伊春",
+          "code": "YCB",
+          "pinyin": "yichun",
+          "pinyinFull": "yc"
+        }
+      ]
+    },
+    {
+      "cityName": "佳木斯市",
+      "provinceName": "黑龙江省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "佳木斯",
+          "code": "JMB",
+          "pinyin": "jiamusi",
+          "pinyinFull": "jms"
+        },
+        {
+          "name": "佳木斯西",
+          "code": "JUB",
+          "pinyin": "jiamusixi",
+          "pinyinFull": "jmsx"
+        }
+      ]
+    },
+    {
+      "cityName": "七台河市",
+      "provinceName": "黑龙江省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "七台河",
+          "code": "QTB",
+          "pinyin": "qitaihe",
+          "pinyinFull": "qth"
+        },
+        {
+          "name": "七台河西",
+          "code": "QXB",
+          "pinyin": "qitaihexi",
+          "pinyinFull": "qthx"
+        }
+      ]
+    },
+    {
+      "cityName": "牡丹江市",
+      "provinceName": "黑龙江省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "牡丹江",
+          "code": "MDB",
+          "pinyin": "mudanjiang",
+          "pinyinFull": "mdj"
+        }
+      ]
+    },
+    {
+      "cityName": "黑河市",
+      "provinceName": "黑龙江省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "黑河",
+          "code": "HJB",
+          "pinyin": "heihe",
+          "pinyinFull": "hh"
+        }
+      ]
+    },
+    {
+      "cityName": "绥化市",
+      "provinceName": "黑龙江省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "绥化",
+          "code": "SHB",
+          "pinyin": "suihua",
+          "pinyinFull": "sh"
+        }
+      ]
+    },
+    {
+      "cityName": "大兴安岭地区",
+      "provinceName": "黑龙江省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "大兴",
+          "code": "DXX",
+          "pinyin": "daxing",
+          "pinyinFull": "dx"
+        }
+      ]
+    },
+    {
+      "cityName": "南京市",
+      "provinceName": "江苏省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "南京",
+          "code": "NJH",
+          "pinyin": "nanjing",
+          "pinyinFull": "nj"
+        },
+        {
+          "name": "南京南",
+          "code": "NKH",
+          "pinyin": "nanjingnan",
+          "pinyinFull": "njn"
+        }
+      ]
+    },
+    {
+      "cityName": "无锡市",
+      "provinceName": "江苏省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "无锡东",
+          "code": "WGH",
+          "pinyin": "wuxidong",
+          "pinyinFull": "wxd"
+        },
+        {
+          "name": "无锡",
+          "code": "WXH",
+          "pinyin": "wuxi",
+          "pinyinFull": "wx"
+        },
+        {
+          "name": "无锡新区",
+          "code": "IFH",
+          "pinyin": "wuxixinqu",
+          "pinyinFull": "wxxq"
+        }
+      ]
+    },
+    {
+      "cityName": "徐州市",
+      "provinceName": "江苏省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "徐州东",
+          "code": "UUH",
+          "pinyin": "xuzhoudong",
+          "pinyinFull": "xzd"
+        },
+        {
+          "name": "徐州",
+          "code": "XCH",
+          "pinyin": "xuzhou",
+          "pinyinFull": "xz"
+        }
+      ]
+    },
+    {
+      "cityName": "常州市",
+      "provinceName": "江苏省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "常州北",
+          "code": "ESH",
+          "pinyin": "changzhoubei",
+          "pinyinFull": "czb"
+        },
+        {
+          "name": "常州",
+          "code": "CZH",
+          "pinyin": "changzhou",
+          "pinyinFull": "cz"
+        }
+      ]
+    },
+    {
+      "cityName": "苏州市",
+      "provinceName": "江苏省",
+      "stationCount": 5,
+      "stations": [
+        {
+          "name": "苏州北",
+          "code": "OHH",
+          "pinyin": "suzhoubei",
+          "pinyinFull": "szb"
+        },
+        {
+          "name": "苏州",
+          "code": "SZH",
+          "pinyin": "suzhou",
+          "pinyinFull": "sz"
+        },
+        {
+          "name": "苏州南",
+          "code": "SMU",
+          "pinyin": "suzhounan",
+          "pinyinFull": "szn"
+        },
+        {
+          "name": "苏州园区",
+          "code": "KAH",
+          "pinyin": "suzhouyuanqu",
+          "pinyinFull": "szyq"
+        },
+        {
+          "name": "苏州新区",
+          "code": "ITH",
+          "pinyin": "suzhouxinqu",
+          "pinyinFull": "szxq"
+        }
+      ]
+    },
+    {
+      "cityName": "南通市",
+      "provinceName": "江苏省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "南通",
+          "code": "NUH",
+          "pinyin": "nantong",
+          "pinyinFull": "nt"
+        },
+        {
+          "name": "南通西",
+          "code": "NXU",
+          "pinyin": "nantongxi",
+          "pinyinFull": "ntx"
+        }
+      ]
+    },
+    {
+      "cityName": "连云港市",
+      "provinceName": "江苏省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "连云港东",
+          "code": "UKH",
+          "pinyin": "lianyungangdong",
+          "pinyinFull": "lygd"
+        },
+        {
+          "name": "连云港",
+          "code": "UIH",
+          "pinyin": "lianyungang",
+          "pinyinFull": "lyg"
+        }
+      ]
+    },
+    {
+      "cityName": "淮安市",
+      "provinceName": "江苏省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "淮安东",
+          "code": "HAU",
+          "pinyin": "huaiandong",
+          "pinyinFull": "had"
+        },
+        {
+          "name": "淮安",
+          "code": "AUH",
+          "pinyin": "huaian",
+          "pinyinFull": "ha"
+        },
+        {
+          "name": "淮安南",
+          "code": "AMH",
+          "pinyin": "huaiannan",
+          "pinyinFull": "han"
+        }
+      ]
+    },
+    {
+      "cityName": "盐城市",
+      "provinceName": "江苏省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "盐城北",
+          "code": "AEH",
+          "pinyin": "yanchengbei",
+          "pinyinFull": "ycb"
+        },
+        {
+          "name": "盐城",
+          "code": "AFH",
+          "pinyin": "yancheng",
+          "pinyinFull": "yc"
+        },
+        {
+          "name": "盐城大丰",
+          "code": "YFU",
+          "pinyin": "yanchengdafeng",
+          "pinyinFull": "ycdf"
+        }
+      ]
+    },
+    {
+      "cityName": "扬州市",
+      "provinceName": "江苏省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "扬州东",
+          "code": "YDU",
+          "pinyin": "yangzhoudong",
+          "pinyinFull": "yzd"
+        },
+        {
+          "name": "扬州",
+          "code": "YLH",
+          "pinyin": "yangzhou",
+          "pinyinFull": "yz"
+        }
+      ]
+    },
+    {
+      "cityName": "镇江市",
+      "provinceName": "江苏省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "镇江",
+          "code": "ZJH",
+          "pinyin": "zhenjiang",
+          "pinyinFull": "zj"
+        },
+        {
+          "name": "镇江南",
+          "code": "ZEH",
+          "pinyin": "zhenjiangnan",
+          "pinyinFull": "zjn"
+        },
+        {
+          "name": "镇江关",
+          "code": "ZEE",
+          "pinyin": "zhenjiangguan",
+          "pinyinFull": "zjg"
+        }
+      ]
+    },
+    {
+      "cityName": "泰州市",
+      "provinceName": "江苏省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "泰州",
+          "code": "UTH",
+          "pinyin": "taizhou",
+          "pinyinFull": "tz"
+        }
+      ]
+    },
+    {
+      "cityName": "宿迁市",
+      "provinceName": "江苏省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "宿迁",
+          "code": "SQU",
+          "pinyin": "suqian",
+          "pinyinFull": "sq"
+        }
+      ]
+    },
+    {
+      "cityName": "杭州市",
+      "provinceName": "浙江省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "杭州东",
+          "code": "HGH",
+          "pinyin": "hangzhoudong",
+          "pinyinFull": "hzd"
+        },
+        {
+          "name": "杭州",
+          "code": "HZH",
+          "pinyin": "hangzhou",
+          "pinyinFull": "hz"
+        },
+        {
+          "name": "杭州南",
+          "code": "XHH",
+          "pinyin": "hangzhounan",
+          "pinyinFull": "hzn"
+        },
+        {
+          "name": "杭州西",
+          "code": "HVU",
+          "pinyin": "hangzhouxi",
+          "pinyinFull": "hzx"
+        }
+      ]
+    },
+    {
+      "cityName": "宁波市",
+      "provinceName": "浙江省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "宁波东",
+          "code": "NVH",
+          "pinyin": "ningbodong",
+          "pinyinFull": "nbd"
+        },
+        {
+          "name": "宁波",
+          "code": "NGH",
+          "pinyin": "ningbo",
+          "pinyinFull": "nb"
+        }
+      ]
+    },
+    {
+      "cityName": "温州市",
+      "provinceName": "浙江省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "温州",
+          "code": "RZH",
+          "pinyin": "wenzhou",
+          "pinyinFull": "wz"
+        },
+        {
+          "name": "温州南",
+          "code": "VRH",
+          "pinyin": "wenzhounan",
+          "pinyinFull": "wzn"
+        },
+        {
+          "name": "温州北",
+          "code": "URH",
+          "pinyin": "wenzhoubei",
+          "pinyinFull": "wzb"
+        }
+      ]
+    },
+    {
+      "cityName": "嘉兴市",
+      "provinceName": "浙江省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "嘉兴",
+          "code": "JXH",
+          "pinyin": "jiaxing",
+          "pinyinFull": "jx"
+        },
+        {
+          "name": "嘉兴南",
+          "code": "EPH",
+          "pinyin": "jiaxingnan",
+          "pinyinFull": "jxn"
+        }
+      ]
+    },
+    {
+      "cityName": "湖州市",
+      "provinceName": "浙江省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "湖州",
+          "code": "VZH",
+          "pinyin": "huzhou",
+          "pinyinFull": "hz"
+        },
+        {
+          "name": "湖州东",
+          "code": "HKU",
+          "pinyin": "huzhoudong",
+          "pinyinFull": "hzd"
+        },
+        {
+          "name": "湖州南浔",
+          "code": "KIU",
+          "pinyin": "huzhounanxun",
+          "pinyinFull": "hznx"
+        }
+      ]
+    },
+    {
+      "cityName": "绍兴市",
+      "provinceName": "浙江省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "绍兴北",
+          "code": "SLH",
+          "pinyin": "shaoxingbei",
+          "pinyinFull": "sxb"
+        },
+        {
+          "name": "绍兴东",
+          "code": "SSH",
+          "pinyin": "shaoxingdong",
+          "pinyinFull": "sxd"
+        },
+        {
+          "name": "绍兴",
+          "code": "SOH",
+          "pinyin": "shaoxing",
+          "pinyinFull": "sx"
+        }
+      ]
+    },
+    {
+      "cityName": "金华市",
+      "provinceName": "浙江省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "金华南",
+          "code": "RNH",
+          "pinyin": "jinhuanan",
+          "pinyinFull": "jhn"
+        },
+        {
+          "name": "金华",
+          "code": "JBH",
+          "pinyin": "jinhua",
+          "pinyinFull": "jh"
+        },
+        {
+          "name": "金华镇",
+          "code": "JZE",
+          "pinyin": "jinhuazhen",
+          "pinyinFull": "jhz"
+        }
+      ]
+    },
+    {
+      "cityName": "衢州市",
+      "provinceName": "浙江省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "衢州",
+          "code": "QEH",
+          "pinyin": "quzhou",
+          "pinyinFull": "qz"
+        }
+      ]
+    },
+    {
+      "cityName": "台州市",
+      "provinceName": "浙江省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "台州",
+          "code": "TEU",
+          "pinyin": "taizhou",
+          "pinyinFull": "tz"
+        },
+        {
+          "name": "台州西",
+          "code": "TZH",
+          "pinyin": "taizhouxi",
+          "pinyinFull": "tzx"
+        }
+      ]
+    },
+    {
+      "cityName": "丽水市",
+      "provinceName": "浙江省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "丽水",
+          "code": "USH",
+          "pinyin": "lishui",
+          "pinyinFull": "ls"
+        }
+      ]
+    },
+    {
+      "cityName": "合肥市",
+      "provinceName": "安徽省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "合肥北城",
+          "code": "COH",
+          "pinyin": "hefeibeicheng",
+          "pinyinFull": "hfbc"
+        },
+        {
+          "name": "合肥",
+          "code": "HFH",
+          "pinyin": "hefei",
+          "pinyinFull": "hf"
+        },
+        {
+          "name": "合肥南",
+          "code": "ENH",
+          "pinyin": "hefeinan",
+          "pinyinFull": "hfn"
+        }
+      ]
+    },
+    {
+      "cityName": "芜湖市",
+      "provinceName": "安徽省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "芜湖",
+          "code": "WHH",
+          "pinyin": "wuhu",
+          "pinyinFull": "wh"
+        },
+        {
+          "name": "芜湖北",
+          "code": "WBU",
+          "pinyin": "wuhubei",
+          "pinyinFull": "whb"
+        },
+        {
+          "name": "芜湖南",
+          "code": "RVH",
+          "pinyin": "wuhunan",
+          "pinyinFull": "whn"
+        }
+      ]
+    },
+    {
+      "cityName": "蚌埠市",
+      "provinceName": "安徽省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "蚌埠南",
+          "code": "BMH",
+          "pinyin": "bengbunan",
+          "pinyinFull": "bbn"
+        },
+        {
+          "name": "蚌埠",
+          "code": "BBH",
+          "pinyin": "bengbu",
+          "pinyinFull": "bb"
+        }
+      ]
+    },
+    {
+      "cityName": "淮南市",
+      "provinceName": "安徽省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "淮南",
+          "code": "HAH",
+          "pinyin": "huainan",
+          "pinyinFull": "hn"
+        },
+        {
+          "name": "淮南东",
+          "code": "HOH",
+          "pinyin": "huainandong",
+          "pinyinFull": "hnd"
+        },
+        {
+          "name": "淮南南",
+          "code": "HNU",
+          "pinyin": "huainannan",
+          "pinyinFull": "hnn"
+        }
+      ]
+    },
+    {
+      "cityName": "马鞍山市",
+      "provinceName": "安徽省",
+      "stationCount": 5,
+      "stations": [
+        {
+          "name": "鞍山",
+          "code": "AST",
+          "pinyin": "anshan",
+          "pinyinFull": "as"
+        },
+        {
+          "name": "鞍山西",
+          "code": "AXT",
+          "pinyin": "anshanxi",
+          "pinyinFull": "asx"
+        },
+        {
+          "name": "马鞍山东",
+          "code": "OMH",
+          "pinyin": "maanshandong",
+          "pinyinFull": "masd"
+        },
+        {
+          "name": "马鞍山",
+          "code": "MAH",
+          "pinyin": "maanshan",
+          "pinyinFull": "mas"
+        },
+        {
+          "name": "马鞍",
+          "code": "MAE",
+          "pinyin": "maan",
+          "pinyinFull": "ma"
+        }
+      ]
+    },
+    {
+      "cityName": "淮北市",
+      "provinceName": "安徽省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "淮北",
+          "code": "HRH",
+          "pinyin": "huaibei",
+          "pinyinFull": "hb"
+        },
+        {
+          "name": "淮北北",
+          "code": "PLH",
+          "pinyin": "huaibeibei",
+          "pinyinFull": "hbb"
+        }
+      ]
+    },
+    {
+      "cityName": "铜陵市",
+      "provinceName": "安徽省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "铜陵",
+          "code": "TJH",
+          "pinyin": "tongling",
+          "pinyinFull": "tl"
+        },
+        {
+          "name": "铜陵北",
+          "code": "KXH",
+          "pinyin": "tonglingbei",
+          "pinyinFull": "tlb"
+        }
+      ]
+    },
+    {
+      "cityName": "安庆市",
+      "provinceName": "安徽省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "安庆",
+          "code": "AQH",
+          "pinyin": "anqing",
+          "pinyinFull": "aq"
+        },
+        {
+          "name": "安庆西",
+          "code": "AIU",
+          "pinyin": "anqingxi",
+          "pinyinFull": "aqx"
+        }
+      ]
+    },
+    {
+      "cityName": "黄山市",
+      "provinceName": "安徽省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "黄山北",
+          "code": "NYH",
+          "pinyin": "huangshanbei",
+          "pinyinFull": "hsb"
+        },
+        {
+          "name": "黄山",
+          "code": "HKH",
+          "pinyin": "huangshan",
+          "pinyinFull": "hs"
+        },
+        {
+          "name": "黄山西",
+          "code": "HWU",
+          "pinyin": "huangshanxi",
+          "pinyinFull": "hsx"
+        }
+      ]
+    },
+    {
+      "cityName": "滁州市",
+      "provinceName": "安徽省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "滁州北",
+          "code": "CUH",
+          "pinyin": "chuzhoubei",
+          "pinyinFull": "czb"
+        },
+        {
+          "name": "滁州",
+          "code": "CXH",
+          "pinyin": "chuzhou",
+          "pinyinFull": "cz"
+        }
+      ]
+    },
+    {
+      "cityName": "阜阳市",
+      "provinceName": "安徽省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "阜阳",
+          "code": "FYH",
+          "pinyin": "fuyang",
+          "pinyinFull": "fy"
+        },
+        {
+          "name": "阜阳西",
+          "code": "FXU",
+          "pinyin": "fuyangxi",
+          "pinyinFull": "fyx"
+        }
+      ]
+    },
+    {
+      "cityName": "宿州市",
+      "provinceName": "安徽省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "宿州东",
+          "code": "SRH",
+          "pinyin": "suzhoudong",
+          "pinyinFull": "szd"
+        },
+        {
+          "name": "宿州",
+          "code": "OXH",
+          "pinyin": "suzhou",
+          "pinyinFull": "sz"
+        }
+      ]
+    },
+    {
+      "cityName": "六安市",
+      "provinceName": "安徽省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "六安",
+          "code": "UAH",
+          "pinyin": "luan",
+          "pinyinFull": "la"
+        }
+      ]
+    },
+    {
+      "cityName": "亳州市",
+      "provinceName": "安徽省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "亳州",
+          "code": "BZH",
+          "pinyin": "bozhou",
+          "pinyinFull": "bz"
+        },
+        {
+          "name": "亳州南",
+          "code": "BNU",
+          "pinyin": "bozhounan",
+          "pinyinFull": "bzn"
+        }
+      ]
+    },
+    {
+      "cityName": "池州市",
+      "provinceName": "安徽省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "池州",
+          "code": "IYH",
+          "pinyin": "chizhou",
+          "pinyinFull": "cz"
+        }
+      ]
+    },
+    {
+      "cityName": "宣城市",
+      "provinceName": "安徽省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "宣城",
+          "code": "ECH",
+          "pinyin": "xuancheng",
+          "pinyinFull": "xc"
+        }
+      ]
+    },
+    {
+      "cityName": "福州市",
+      "provinceName": "福建省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "福州",
+          "code": "FZS",
+          "pinyin": "fuzhou",
+          "pinyinFull": "fz"
+        },
+        {
+          "name": "福州南",
+          "code": "FYS",
+          "pinyin": "fuzhounan",
+          "pinyinFull": "fzn"
+        }
+      ]
+    },
+    {
+      "cityName": "厦门市",
+      "provinceName": "福建省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "厦门北",
+          "code": "XKS",
+          "pinyin": "xiamenbei",
+          "pinyinFull": "xmb"
+        },
+        {
+          "name": "厦门",
+          "code": "XMS",
+          "pinyin": "xiamen",
+          "pinyinFull": "xm"
+        },
+        {
+          "name": "厦门高崎",
+          "code": "XBS",
+          "pinyin": "xiamengaoqi",
+          "pinyinFull": "xmgq"
+        }
+      ]
+    },
+    {
+      "cityName": "莆田市",
+      "provinceName": "福建省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "莆田",
+          "code": "PTS",
+          "pinyin": "putian",
+          "pinyinFull": "pt"
+        }
+      ]
+    },
+    {
+      "cityName": "三明市",
+      "provinceName": "福建省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "三明北",
+          "code": "SHS",
+          "pinyin": "sanmingbei",
+          "pinyinFull": "smb"
+        },
+        {
+          "name": "三明",
+          "code": "SVS",
+          "pinyin": "sanming",
+          "pinyinFull": "sm"
+        }
+      ]
+    },
+    {
+      "cityName": "泉州市",
+      "provinceName": "福建省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "泉州",
+          "code": "QYS",
+          "pinyin": "quanzhou",
+          "pinyinFull": "qz"
+        },
+        {
+          "name": "泉州东",
+          "code": "QRS",
+          "pinyin": "quanzhoudong",
+          "pinyinFull": "qzd"
+        },
+        {
+          "name": "泉州南",
+          "code": "QNS",
+          "pinyin": "quanzhounan",
+          "pinyinFull": "qzn"
+        }
+      ]
+    },
+    {
+      "cityName": "漳州市",
+      "provinceName": "福建省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "漳州东",
+          "code": "GOS",
+          "pinyin": "zhangzhoudong",
+          "pinyinFull": "zzd"
+        },
+        {
+          "name": "漳州",
+          "code": "ZUS",
+          "pinyin": "zhangzhou",
+          "pinyinFull": "zz"
+        }
+      ]
+    },
+    {
+      "cityName": "南平市",
+      "provinceName": "福建省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "南平市",
+          "code": "NOS",
+          "pinyin": "nanpingshi",
+          "pinyinFull": "nps"
+        }
+      ]
+    },
+    {
+      "cityName": "龙岩市",
+      "provinceName": "福建省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "龙岩",
+          "code": "LYS",
+          "pinyin": "longyan",
+          "pinyinFull": "ly"
+        }
+      ]
+    },
+    {
+      "cityName": "宁德市",
+      "provinceName": "福建省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "宁德",
+          "code": "NES",
+          "pinyin": "ningde",
+          "pinyinFull": "nd"
+        }
+      ]
+    },
+    {
+      "cityName": "南昌市",
+      "provinceName": "江西省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "南昌东",
+          "code": "NUG",
+          "pinyin": "nanchangdong",
+          "pinyinFull": "ncd"
+        },
+        {
+          "name": "南昌",
+          "code": "NCG",
+          "pinyin": "nanchang",
+          "pinyinFull": "nc"
+        },
+        {
+          "name": "南昌南",
+          "code": "HOG",
+          "pinyin": "nanchangnan",
+          "pinyinFull": "ncn"
+        },
+        {
+          "name": "南昌西",
+          "code": "NXG",
+          "pinyin": "nanchangxi",
+          "pinyinFull": "ncx"
+        }
+      ]
+    },
+    {
+      "cityName": "景德镇市",
+      "provinceName": "江西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "景德镇北",
+          "code": "JDG",
+          "pinyin": "jingdezhenbei",
+          "pinyinFull": "jdzb"
+        },
+        {
+          "name": "景德镇",
+          "code": "JCG",
+          "pinyin": "jingdezhen",
+          "pinyinFull": "jdz"
+        }
+      ]
+    },
+    {
+      "cityName": "萍乡市",
+      "provinceName": "江西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "萍乡北",
+          "code": "PBG",
+          "pinyin": "pingxiangbei",
+          "pinyinFull": "pxb"
+        },
+        {
+          "name": "萍乡",
+          "code": "PXG",
+          "pinyin": "pingxiang",
+          "pinyinFull": "px"
+        }
+      ]
+    },
+    {
+      "cityName": "九江市",
+      "provinceName": "江西省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "九江",
+          "code": "JJG",
+          "pinyin": "jiujiang",
+          "pinyinFull": "jj"
+        }
+      ]
+    },
+    {
+      "cityName": "新余市",
+      "provinceName": "江西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "新余北",
+          "code": "XBG",
+          "pinyin": "xinyubei",
+          "pinyinFull": "xyb"
+        },
+        {
+          "name": "新余",
+          "code": "XUG",
+          "pinyin": "xinyu",
+          "pinyinFull": "xy"
+        }
+      ]
+    },
+    {
+      "cityName": "鹰潭市",
+      "provinceName": "江西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "鹰潭",
+          "code": "YTG",
+          "pinyin": "yingtan",
+          "pinyinFull": "yt"
+        },
+        {
+          "name": "鹰潭北",
+          "code": "YKG",
+          "pinyin": "yingtanbei",
+          "pinyinFull": "ytb"
+        }
+      ]
+    },
+    {
+      "cityName": "赣州市",
+      "provinceName": "江西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "赣州",
+          "code": "GZG",
+          "pinyin": "ganzhou",
+          "pinyinFull": "gz"
+        },
+        {
+          "name": "赣州西",
+          "code": "GOG",
+          "pinyin": "ganzhouxi",
+          "pinyinFull": "gzx"
+        }
+      ]
+    },
+    {
+      "cityName": "吉安市",
+      "provinceName": "江西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "吉安",
+          "code": "VAG",
+          "pinyin": "jian",
+          "pinyinFull": "ja"
+        },
+        {
+          "name": "吉安西",
+          "code": "JIG",
+          "pinyin": "jianxi",
+          "pinyinFull": "jax"
+        }
+      ]
+    },
+    {
+      "cityName": "宜春市",
+      "provinceName": "江西省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "宜春",
+          "code": "YEG",
+          "pinyin": "yichun",
+          "pinyinFull": "yc"
+        }
+      ]
+    },
+    {
+      "cityName": "抚州市",
+      "provinceName": "江西省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "抚州",
+          "code": "FZG",
+          "pinyin": "fuzhou",
+          "pinyinFull": "fz"
+        },
+        {
+          "name": "抚州北",
+          "code": "FBG",
+          "pinyin": "fuzhoubei",
+          "pinyinFull": "fzb"
+        },
+        {
+          "name": "抚州东",
+          "code": "FDG",
+          "pinyin": "fuzhoudong",
+          "pinyinFull": "fzd"
+        }
+      ]
+    },
+    {
+      "cityName": "上饶市",
+      "provinceName": "江西省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "上饶",
+          "code": "SRG",
+          "pinyin": "shangrao",
+          "pinyinFull": "sr"
+        }
+      ]
+    },
+    {
+      "cityName": "济南市",
+      "provinceName": "山东省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "济南",
+          "code": "JNK",
+          "pinyin": "jinan",
+          "pinyinFull": "jn"
+        },
+        {
+          "name": "济南东",
+          "code": "MDK",
+          "pinyin": "jinandong",
+          "pinyinFull": "jnd"
+        },
+        {
+          "name": "济南西",
+          "code": "JGK",
+          "pinyin": "jinanxi",
+          "pinyinFull": "jnx"
+        }
+      ]
+    },
+    {
+      "cityName": "青岛市",
+      "provinceName": "山东省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "青岛",
+          "code": "QDK",
+          "pinyin": "qingdao",
+          "pinyinFull": "qd"
+        },
+        {
+          "name": "青岛北",
+          "code": "QHK",
+          "pinyin": "qingdaobei",
+          "pinyinFull": "qdb"
+        },
+        {
+          "name": "青岛西",
+          "code": "QUK",
+          "pinyin": "qingdaoxi",
+          "pinyinFull": "qdx"
+        },
+        {
+          "name": "青岛机场",
+          "code": "QJK",
+          "pinyin": "qingdaojichang",
+          "pinyinFull": "qdjc"
+        }
+      ]
+    },
+    {
+      "cityName": "淄博市",
+      "provinceName": "山东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "淄博北",
+          "code": "ZRK",
+          "pinyin": "zibobei",
+          "pinyinFull": "zbb"
+        },
+        {
+          "name": "淄博",
+          "code": "ZBK",
+          "pinyin": "zibo",
+          "pinyinFull": "zb"
+        }
+      ]
+    },
+    {
+      "cityName": "枣庄市",
+      "provinceName": "山东省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "枣庄",
+          "code": "ZEK",
+          "pinyin": "zaozhuang",
+          "pinyinFull": "zz"
+        },
+        {
+          "name": "枣庄西",
+          "code": "ZFK",
+          "pinyin": "zaozhuangxi",
+          "pinyinFull": "zzx"
+        },
+        {
+          "name": "枣庄东",
+          "code": "ZNK",
+          "pinyin": "zaozhuangdong",
+          "pinyinFull": "zzd"
+        }
+      ]
+    },
+    {
+      "cityName": "东营市",
+      "provinceName": "山东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "东营",
+          "code": "DPK",
+          "pinyin": "dongying",
+          "pinyinFull": "dy"
+        },
+        {
+          "name": "东营南",
+          "code": "DOK",
+          "pinyin": "dongyingnan",
+          "pinyinFull": "dyn"
+        }
+      ]
+    },
+    {
+      "cityName": "烟台市",
+      "provinceName": "山东省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "烟台",
+          "code": "YAK",
+          "pinyin": "yantai",
+          "pinyinFull": "yt"
+        },
+        {
+          "name": "烟台南",
+          "code": "YLK",
+          "pinyin": "yantainan",
+          "pinyinFull": "ytn"
+        },
+        {
+          "name": "烟台西",
+          "code": "DCK",
+          "pinyin": "yantaixi",
+          "pinyinFull": "ytx"
+        }
+      ]
+    },
+    {
+      "cityName": "潍坊市",
+      "provinceName": "山东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "潍坊",
+          "code": "WFK",
+          "pinyin": "weifang",
+          "pinyinFull": "wf"
+        },
+        {
+          "name": "潍坊北",
+          "code": "WJK",
+          "pinyin": "weifangbei",
+          "pinyinFull": "wfb"
+        }
+      ]
+    },
+    {
+      "cityName": "济宁市",
+      "provinceName": "山东省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "济宁",
+          "code": "JIK",
+          "pinyin": "jining",
+          "pinyinFull": "jn"
+        },
+        {
+          "name": "济宁北",
+          "code": "MIK",
+          "pinyin": "jiningbei",
+          "pinyinFull": "jnb"
+        },
+        {
+          "name": "济宁东",
+          "code": "MNK",
+          "pinyin": "jiningdong",
+          "pinyinFull": "jnd"
+        }
+      ]
+    },
+    {
+      "cityName": "泰安市",
+      "provinceName": "山东省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "泰安",
+          "code": "TMK",
+          "pinyin": "taian",
+          "pinyinFull": "ta"
+        }
+      ]
+    },
+    {
+      "cityName": "威海市",
+      "provinceName": "山东省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "威海",
+          "code": "WKK",
+          "pinyin": "weihai",
+          "pinyinFull": "wh"
+        },
+        {
+          "name": "威海北",
+          "code": "WHK",
+          "pinyin": "weihaibei",
+          "pinyinFull": "whb"
+        },
+        {
+          "name": "威海南海",
+          "code": "WRK",
+          "pinyin": "weihainanhai",
+          "pinyinFull": "whnh"
+        }
+      ]
+    },
+    {
+      "cityName": "日照市",
+      "provinceName": "山东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "日照",
+          "code": "RZK",
+          "pinyin": "rizhao",
+          "pinyinFull": "rz"
+        },
+        {
+          "name": "日照西",
+          "code": "KZK",
+          "pinyin": "rizhaoxi",
+          "pinyinFull": "rzx"
+        }
+      ]
+    },
+    {
+      "cityName": "临沂市",
+      "provinceName": "山东省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "临沂北",
+          "code": "UMK",
+          "pinyin": "linyibei",
+          "pinyinFull": "lyb"
+        },
+        {
+          "name": "临沂",
+          "code": "LVK",
+          "pinyin": "linyi",
+          "pinyinFull": "ly"
+        },
+        {
+          "name": "临沂东",
+          "code": "UYK",
+          "pinyin": "linyidong",
+          "pinyinFull": "lyd"
+        }
+      ]
+    },
+    {
+      "cityName": "德州市",
+      "provinceName": "山东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "德州东",
+          "code": "DIP",
+          "pinyin": "dezhoudong",
+          "pinyinFull": "dzd"
+        },
+        {
+          "name": "德州",
+          "code": "DZP",
+          "pinyin": "dezhou",
+          "pinyinFull": "dz"
+        }
+      ]
+    },
+    {
+      "cityName": "聊城市",
+      "provinceName": "山东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "聊城",
+          "code": "UCK",
+          "pinyin": "liaocheng",
+          "pinyinFull": "lc"
+        },
+        {
+          "name": "聊城西",
+          "code": "VXK",
+          "pinyin": "liaochengxi",
+          "pinyinFull": "lcx"
+        }
+      ]
+    },
+    {
+      "cityName": "滨州市",
+      "provinceName": "山东省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "滨州",
+          "code": "BIK",
+          "pinyin": "binzhou",
+          "pinyinFull": "bz"
+        }
+      ]
+    },
+    {
+      "cityName": "菏泽市",
+      "provinceName": "山东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "菏泽东",
+          "code": "KDK",
+          "pinyin": "hezedong",
+          "pinyinFull": "hzd"
+        },
+        {
+          "name": "菏泽",
+          "code": "HIK",
+          "pinyin": "heze",
+          "pinyinFull": "hz"
+        }
+      ]
+    },
+    {
+      "cityName": "郑州市",
+      "provinceName": "河南省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "郑州东",
+          "code": "ZAF",
+          "pinyin": "zhengzhoudong",
+          "pinyinFull": "zzd"
+        },
+        {
+          "name": "郑州航空港",
+          "code": "ZIF",
+          "pinyin": "zhengzhouhangkonggang",
+          "pinyinFull": "zzhkg"
+        },
+        {
+          "name": "郑州",
+          "code": "ZZF",
+          "pinyin": "zhengzhou",
+          "pinyinFull": "zz"
+        },
+        {
+          "name": "郑州西",
+          "code": "XPF",
+          "pinyin": "zhengzhouxi",
+          "pinyinFull": "zzx"
+        }
+      ]
+    },
+    {
+      "cityName": "开封市",
+      "provinceName": "河南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "开封北",
+          "code": "KBF",
+          "pinyin": "kaifengbei",
+          "pinyinFull": "kfb"
+        },
+        {
+          "name": "开封",
+          "code": "KFF",
+          "pinyin": "kaifeng",
+          "pinyinFull": "kf"
+        }
+      ]
+    },
+    {
+      "cityName": "洛阳市",
+      "provinceName": "河南省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "洛阳",
+          "code": "LYF",
+          "pinyin": "luoyang",
+          "pinyinFull": "ly"
+        },
+        {
+          "name": "洛阳东",
+          "code": "LDF",
+          "pinyin": "luoyangdong",
+          "pinyinFull": "lyd"
+        },
+        {
+          "name": "洛阳龙门",
+          "code": "LLF",
+          "pinyin": "luoyanglongmen",
+          "pinyinFull": "lylm"
+        }
+      ]
+    },
+    {
+      "cityName": "平顶山市",
+      "provinceName": "河南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "平顶山",
+          "code": "PEN",
+          "pinyin": "pingdingshan",
+          "pinyinFull": "pds"
+        },
+        {
+          "name": "平顶山西",
+          "code": "PDF",
+          "pinyin": "pingdingshanxi",
+          "pinyinFull": "pdsx"
+        }
+      ]
+    },
+    {
+      "cityName": "安阳市",
+      "provinceName": "河南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "安阳",
+          "code": "AYF",
+          "pinyin": "anyang",
+          "pinyinFull": "ay"
+        },
+        {
+          "name": "安阳东",
+          "code": "ADF",
+          "pinyin": "anyangdong",
+          "pinyinFull": "ayd"
+        }
+      ]
+    },
+    {
+      "cityName": "鹤壁市",
+      "provinceName": "河南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "鹤壁东",
+          "code": "HFF",
+          "pinyin": "hebidong",
+          "pinyinFull": "hbd"
+        },
+        {
+          "name": "鹤壁",
+          "code": "HAF",
+          "pinyin": "hebi",
+          "pinyinFull": "hb"
+        }
+      ]
+    },
+    {
+      "cityName": "新乡市",
+      "provinceName": "河南省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "新乡东",
+          "code": "EGF",
+          "pinyin": "xinxiangdong",
+          "pinyinFull": "xxd"
+        },
+        {
+          "name": "新乡",
+          "code": "XXF",
+          "pinyin": "xinxiang",
+          "pinyinFull": "xx"
+        },
+        {
+          "name": "新乡南",
+          "code": "ENF",
+          "pinyin": "xinxiangnan",
+          "pinyinFull": "xxn"
+        }
+      ]
+    },
+    {
+      "cityName": "焦作市",
+      "provinceName": "河南省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "焦作",
+          "code": "JOF",
+          "pinyin": "jiaozuo",
+          "pinyinFull": "jz"
+        },
+        {
+          "name": "焦作西",
+          "code": "JIF",
+          "pinyin": "jiaozuoxi",
+          "pinyinFull": "jzx"
+        },
+        {
+          "name": "焦作东",
+          "code": "WEF",
+          "pinyin": "jiaozuodong",
+          "pinyinFull": "jzd"
+        }
+      ]
+    },
+    {
+      "cityName": "濮阳市",
+      "provinceName": "河南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "濮阳",
+          "code": "PYF",
+          "pinyin": "puyang",
+          "pinyinFull": "py"
+        },
+        {
+          "name": "濮阳东",
+          "code": "PUF",
+          "pinyin": "puyangdong",
+          "pinyinFull": "pyd"
+        }
+      ]
+    },
+    {
+      "cityName": "许昌市",
+      "provinceName": "河南省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "许昌东",
+          "code": "XVF",
+          "pinyin": "xuchangdong",
+          "pinyinFull": "xcd"
+        },
+        {
+          "name": "许昌",
+          "code": "XCF",
+          "pinyin": "xuchang",
+          "pinyinFull": "xc"
+        },
+        {
+          "name": "许昌北",
+          "code": "EBF",
+          "pinyin": "xuchangbei",
+          "pinyinFull": "xcb"
+        }
+      ]
+    },
+    {
+      "cityName": "漯河市",
+      "provinceName": "河南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "漯河",
+          "code": "LON",
+          "pinyin": "luohe",
+          "pinyinFull": "lh"
+        },
+        {
+          "name": "漯河西",
+          "code": "LBN",
+          "pinyin": "luohexi",
+          "pinyinFull": "lhx"
+        }
+      ]
+    },
+    {
+      "cityName": "三门峡市",
+      "provinceName": "河南省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "三门峡南",
+          "code": "SCF",
+          "pinyin": "sanmenxianan",
+          "pinyinFull": "smxn"
+        },
+        {
+          "name": "三门峡西",
+          "code": "SXF",
+          "pinyin": "sanmenxiaxi",
+          "pinyinFull": "smxx"
+        },
+        {
+          "name": "三门峡",
+          "code": "SMF",
+          "pinyin": "sanmenxia",
+          "pinyinFull": "smx"
+        }
+      ]
+    },
+    {
+      "cityName": "南阳市",
+      "provinceName": "河南省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "南阳",
+          "code": "NFF",
+          "pinyin": "nanyang",
+          "pinyinFull": "ny"
+        },
+        {
+          "name": "南阳东",
+          "code": "NOF",
+          "pinyin": "nanyangdong",
+          "pinyinFull": "nyd"
+        },
+        {
+          "name": "南阳寨",
+          "code": "NYF",
+          "pinyin": "nanyangzhai",
+          "pinyinFull": "nyz"
+        }
+      ]
+    },
+    {
+      "cityName": "商丘市",
+      "provinceName": "河南省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "商丘",
+          "code": "SQF",
+          "pinyin": "shangqiu",
+          "pinyinFull": "sq"
+        },
+        {
+          "name": "商丘东",
+          "code": "SIF",
+          "pinyin": "shangqiudong",
+          "pinyinFull": "sqd"
+        },
+        {
+          "name": "商丘南",
+          "code": "SPF",
+          "pinyin": "shangqiunan",
+          "pinyinFull": "sqn"
+        }
+      ]
+    },
+    {
+      "cityName": "信阳市",
+      "provinceName": "河南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "信阳",
+          "code": "XUN",
+          "pinyin": "xinyang",
+          "pinyinFull": "xy"
+        },
+        {
+          "name": "信阳东",
+          "code": "OYN",
+          "pinyin": "xinyangdong",
+          "pinyinFull": "xyd"
+        }
+      ]
+    },
+    {
+      "cityName": "周口市",
+      "provinceName": "河南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "周口东",
+          "code": "ZKF",
+          "pinyin": "zhoukoudong",
+          "pinyinFull": "zkd"
+        },
+        {
+          "name": "周口",
+          "code": "ZKN",
+          "pinyin": "zhoukou",
+          "pinyinFull": "zk"
+        }
+      ]
+    },
+    {
+      "cityName": "驻马店市",
+      "provinceName": "河南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "驻马店",
+          "code": "ZDN",
+          "pinyin": "zhumadian",
+          "pinyinFull": "zmd"
+        },
+        {
+          "name": "驻马店西",
+          "code": "ZLN",
+          "pinyin": "zhumadianxi",
+          "pinyinFull": "zmdx"
+        }
+      ]
+    },
+    {
+      "cityName": "济源市",
+      "provinceName": "河南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "济源",
+          "code": "JYF",
+          "pinyin": "jiyuan",
+          "pinyinFull": "jy"
+        }
+      ]
+    },
+    {
+      "cityName": "武汉市",
+      "provinceName": "湖北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "武汉",
+          "code": "WHN",
+          "pinyin": "wuhan",
+          "pinyinFull": "wh"
+        },
+        {
+          "name": "武汉东",
+          "code": "LFN",
+          "pinyin": "wuhandong",
+          "pinyinFull": "whd"
+        }
+      ]
+    },
+    {
+      "cityName": "黄石市",
+      "provinceName": "湖北省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "黄石东",
+          "code": "OSN",
+          "pinyin": "huangshidong",
+          "pinyinFull": "hsd"
+        },
+        {
+          "name": "黄石",
+          "code": "HSN",
+          "pinyin": "huangshi",
+          "pinyinFull": "hs"
+        },
+        {
+          "name": "黄石北",
+          "code": "KSN",
+          "pinyin": "huangshibei",
+          "pinyinFull": "hsb"
+        }
+      ]
+    },
+    {
+      "cityName": "十堰市",
+      "provinceName": "湖北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "十堰",
+          "code": "SNN",
+          "pinyin": "shiyan",
+          "pinyinFull": "sy"
+        },
+        {
+          "name": "十堰东",
+          "code": "OUN",
+          "pinyin": "shiyandong",
+          "pinyinFull": "syd"
+        }
+      ]
+    },
+    {
+      "cityName": "宜昌市",
+      "provinceName": "湖北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "宜昌东",
+          "code": "HAN",
+          "pinyin": "yichangdong",
+          "pinyinFull": "ycd"
+        },
+        {
+          "name": "宜昌",
+          "code": "YCN",
+          "pinyin": "yichang",
+          "pinyinFull": "yc"
+        }
+      ]
+    },
+    {
+      "cityName": "襄阳市",
+      "provinceName": "湖北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "襄阳",
+          "code": "XFN",
+          "pinyin": "xiangyang",
+          "pinyinFull": "xy"
+        },
+        {
+          "name": "襄阳东",
+          "code": "EKN",
+          "pinyin": "xiangyangdong",
+          "pinyinFull": "xyd"
+        }
+      ]
+    },
+    {
+      "cityName": "鄂州市",
+      "provinceName": "湖北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "鄂州",
+          "code": "ECN",
+          "pinyin": "ezhou",
+          "pinyinFull": "ez"
+        },
+        {
+          "name": "鄂州东",
+          "code": "EFN",
+          "pinyin": "ezhoudong",
+          "pinyinFull": "ezd"
+        }
+      ]
+    },
+    {
+      "cityName": "荆门市",
+      "provinceName": "湖北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "荆门",
+          "code": "JMN",
+          "pinyin": "jingmen",
+          "pinyinFull": "jm"
+        },
+        {
+          "name": "荆门西",
+          "code": "MXN",
+          "pinyin": "jingmenxi",
+          "pinyinFull": "jmx"
+        }
+      ]
+    },
+    {
+      "cityName": "孝感市",
+      "provinceName": "湖北省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "孝感北",
+          "code": "XJN",
+          "pinyin": "xiaoganbei",
+          "pinyinFull": "xgb"
+        },
+        {
+          "name": "孝感东",
+          "code": "GDN",
+          "pinyin": "xiaogandong",
+          "pinyinFull": "xgd"
+        },
+        {
+          "name": "孝感",
+          "code": "XGN",
+          "pinyin": "xiaogan",
+          "pinyinFull": "xg"
+        }
+      ]
+    },
+    {
+      "cityName": "荆州市",
+      "provinceName": "湖北省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "荆州",
+          "code": "JBN",
+          "pinyin": "jingzhou",
+          "pinyinFull": "jz"
+        }
+      ]
+    },
+    {
+      "cityName": "黄冈市",
+      "provinceName": "湖北省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "黄冈东",
+          "code": "KAN",
+          "pinyin": "huanggangdong",
+          "pinyinFull": "hgd"
+        },
+        {
+          "name": "黄冈",
+          "code": "KGN",
+          "pinyin": "huanggang",
+          "pinyinFull": "hg"
+        },
+        {
+          "name": "黄冈西",
+          "code": "KXN",
+          "pinyin": "huanggangxi",
+          "pinyinFull": "hgx"
+        }
+      ]
+    },
+    {
+      "cityName": "咸宁市",
+      "provinceName": "湖北省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "咸宁南",
+          "code": "UNN",
+          "pinyin": "xianningnan",
+          "pinyinFull": "xnn"
+        },
+        {
+          "name": "咸宁北",
+          "code": "XRN",
+          "pinyin": "xianningbei",
+          "pinyinFull": "xnb"
+        },
+        {
+          "name": "咸宁东",
+          "code": "XKN",
+          "pinyin": "xianningdong",
+          "pinyinFull": "xnd"
+        },
+        {
+          "name": "咸宁",
+          "code": "XNN",
+          "pinyin": "xianning",
+          "pinyinFull": "xn"
+        }
+      ]
+    },
+    {
+      "cityName": "随州市",
+      "provinceName": "湖北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "随州",
+          "code": "SZN",
+          "pinyin": "suizhou",
+          "pinyinFull": "sz"
+        },
+        {
+          "name": "随州南",
+          "code": "ONN",
+          "pinyin": "suizhounan",
+          "pinyinFull": "szn"
+        }
+      ]
+    },
+    {
+      "cityName": "恩施土家族苗族自治州",
+      "provinceName": "湖北省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "恩施",
+          "code": "ESN",
+          "pinyin": "enshi",
+          "pinyinFull": "es"
+        }
+      ]
+    },
+    {
+      "cityName": "仙桃市",
+      "provinceName": "湖北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "仙桃",
+          "code": "VTN",
+          "pinyin": "xiantao",
+          "pinyinFull": "xt"
+        },
+        {
+          "name": "仙桃西",
+          "code": "XAN",
+          "pinyin": "xiantaoxi",
+          "pinyinFull": "xtx"
+        }
+      ]
+    },
+    {
+      "cityName": "潜江市",
+      "provinceName": "湖北省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "潜江",
+          "code": "QJN",
+          "pinyin": "qianjiang",
+          "pinyinFull": "qj"
+        }
+      ]
+    },
+    {
+      "cityName": "天门市",
+      "provinceName": "湖北省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "天门南",
+          "code": "TNN",
+          "pinyin": "tianmennan",
+          "pinyinFull": "tmn"
+        },
+        {
+          "name": "天门北",
+          "code": "TMN",
+          "pinyin": "tianmenbei",
+          "pinyinFull": "tmb"
+        }
+      ]
+    },
+    {
+      "cityName": "神农架林区",
+      "provinceName": "湖北省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "神农架",
+          "code": "SMN",
+          "pinyin": "shennongjia",
+          "pinyinFull": "snj"
+        }
+      ]
+    },
+    {
+      "cityName": "长沙市",
+      "provinceName": "湖南省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "长沙",
+          "code": "CSQ",
+          "pinyin": "changsha",
+          "pinyinFull": "cs"
+        },
+        {
+          "name": "长沙南",
+          "code": "CWQ",
+          "pinyin": "changshanan",
+          "pinyinFull": "csn"
+        },
+        {
+          "name": "长沙西",
+          "code": "RXQ",
+          "pinyin": "changshaxi",
+          "pinyinFull": "csx"
+        }
+      ]
+    },
+    {
+      "cityName": "株洲市",
+      "provinceName": "湖南省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "株洲",
+          "code": "ZZQ",
+          "pinyin": "zhuzhou",
+          "pinyinFull": "zz"
+        },
+        {
+          "name": "株洲南",
+          "code": "KVQ",
+          "pinyin": "zhuzhounan",
+          "pinyinFull": "zzn"
+        },
+        {
+          "name": "株洲西",
+          "code": "ZAQ",
+          "pinyin": "zhuzhouxi",
+          "pinyinFull": "zzx"
+        }
+      ]
+    },
+    {
+      "cityName": "湘潭市",
+      "provinceName": "湖南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "湘潭",
+          "code": "XTQ",
+          "pinyin": "xiangtan",
+          "pinyinFull": "xt"
+        },
+        {
+          "name": "湘潭北",
+          "code": "EDQ",
+          "pinyin": "xiangtanbei",
+          "pinyinFull": "xtb"
+        }
+      ]
+    },
+    {
+      "cityName": "衡阳市",
+      "provinceName": "湖南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "衡阳",
+          "code": "HYQ",
+          "pinyin": "hengyang",
+          "pinyinFull": "hy"
+        },
+        {
+          "name": "衡阳东",
+          "code": "HVQ",
+          "pinyin": "hengyangdong",
+          "pinyinFull": "hyd"
+        }
+      ]
+    },
+    {
+      "cityName": "邵阳市",
+      "provinceName": "湖南省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "邵阳",
+          "code": "SYQ",
+          "pinyin": "shaoyang",
+          "pinyinFull": "sy"
+        },
+        {
+          "name": "邵阳北",
+          "code": "OVQ",
+          "pinyin": "shaoyangbei",
+          "pinyinFull": "syb"
+        },
+        {
+          "name": "邵阳西",
+          "code": "SXA",
+          "pinyin": "shaoyangxi",
+          "pinyinFull": "syx"
+        }
+      ]
+    },
+    {
+      "cityName": "岳阳市",
+      "provinceName": "湖南省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "岳阳",
+          "code": "YYQ",
+          "pinyin": "yueyang",
+          "pinyinFull": "yy"
+        },
+        {
+          "name": "岳阳东",
+          "code": "YIQ",
+          "pinyin": "yueyangdong",
+          "pinyinFull": "yyd"
+        },
+        {
+          "name": "岳阳南",
+          "code": "RWQ",
+          "pinyin": "yueyangnan",
+          "pinyinFull": "yyn"
+        }
+      ]
+    },
+    {
+      "cityName": "常德市",
+      "provinceName": "湖南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "常德",
+          "code": "VGQ",
+          "pinyin": "changde",
+          "pinyinFull": "cd"
+        }
+      ]
+    },
+    {
+      "cityName": "张家界市",
+      "provinceName": "湖南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "张家界",
+          "code": "DIQ",
+          "pinyin": "zhangjiajie",
+          "pinyinFull": "zjj"
+        },
+        {
+          "name": "张家界西",
+          "code": "JXA",
+          "pinyin": "zhangjiajiexi",
+          "pinyinFull": "zjjx"
+        }
+      ]
+    },
+    {
+      "cityName": "益阳市",
+      "provinceName": "湖南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "益阳",
+          "code": "AEQ",
+          "pinyin": "yiyang",
+          "pinyinFull": "yy"
+        },
+        {
+          "name": "益阳南",
+          "code": "YAA",
+          "pinyin": "yiyangnan",
+          "pinyinFull": "yyn"
+        }
+      ]
+    },
+    {
+      "cityName": "郴州市",
+      "provinceName": "湖南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "郴州",
+          "code": "CZQ",
+          "pinyin": "chenzhou",
+          "pinyinFull": "cz"
+        },
+        {
+          "name": "郴州西",
+          "code": "ICQ",
+          "pinyin": "chenzhouxi",
+          "pinyinFull": "czx"
+        }
+      ]
+    },
+    {
+      "cityName": "永州市",
+      "provinceName": "湖南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "永州",
+          "code": "AOQ",
+          "pinyin": "yongzhou",
+          "pinyinFull": "yz"
+        }
+      ]
+    },
+    {
+      "cityName": "怀化市",
+      "provinceName": "湖南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "怀化南",
+          "code": "KAQ",
+          "pinyin": "huaihuanan",
+          "pinyinFull": "hhn"
+        },
+        {
+          "name": "怀化",
+          "code": "HHQ",
+          "pinyin": "huaihua",
+          "pinyinFull": "hh"
+        }
+      ]
+    },
+    {
+      "cityName": "娄底市",
+      "provinceName": "湖南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "娄底",
+          "code": "LDQ",
+          "pinyin": "loudi",
+          "pinyinFull": "ld"
+        },
+        {
+          "name": "娄底南",
+          "code": "UOQ",
+          "pinyin": "loudinan",
+          "pinyinFull": "ldn"
+        }
+      ]
+    },
+    {
+      "cityName": "广州市",
+      "provinceName": "广东省",
+      "stationCount": 8,
+      "stations": [
+        {
+          "name": "广州北",
+          "code": "GBQ",
+          "pinyin": "guangzhoubei",
+          "pinyinFull": "gzb"
+        },
+        {
+          "name": "广州东",
+          "code": "GGQ",
+          "pinyin": "guangzhoudong",
+          "pinyinFull": "gzd"
+        },
+        {
+          "name": "广州",
+          "code": "GZQ",
+          "pinyin": "guangzhou",
+          "pinyinFull": "gz"
+        },
+        {
+          "name": "广州南",
+          "code": "IZQ",
+          "pinyin": "guangzhounan",
+          "pinyinFull": "gzn"
+        },
+        {
+          "name": "广州西",
+          "code": "GXQ",
+          "pinyin": "guangzhouxi",
+          "pinyinFull": "gzx"
+        },
+        {
+          "name": "广州白云",
+          "code": "GBA",
+          "pinyin": "guangzhoubaiyun",
+          "pinyinFull": "gzby"
+        },
+        {
+          "name": "广州长隆",
+          "code": "GCA",
+          "pinyin": "guangzhouchanglong",
+          "pinyinFull": "gzcl"
+        },
+        {
+          "name": "广州莲花山",
+          "code": "GLA",
+          "pinyin": "guangzhoulianhuashan",
+          "pinyinFull": "gzlhs"
+        }
+      ]
+    },
+    {
+      "cityName": "韶关市",
+      "provinceName": "广东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "韶关东",
+          "code": "SGQ",
+          "pinyin": "shaoguandong",
+          "pinyinFull": "sgd"
+        },
+        {
+          "name": "韶关",
+          "code": "SNQ",
+          "pinyin": "shaoguan",
+          "pinyinFull": "sg"
+        }
+      ]
+    },
+    {
+      "cityName": "深圳市",
+      "provinceName": "广东省",
+      "stationCount": 7,
+      "stations": [
+        {
+          "name": "深圳北",
+          "code": "IOQ",
+          "pinyin": "shenzhenbei",
+          "pinyinFull": "szb"
+        },
+        {
+          "name": "深圳机场",
+          "code": "SCA",
+          "pinyin": "shenzhenjichang",
+          "pinyinFull": "szjc"
+        },
+        {
+          "name": "深圳东",
+          "code": "BJQ",
+          "pinyin": "shenzhendong",
+          "pinyinFull": "szd"
+        },
+        {
+          "name": "深圳",
+          "code": "SZQ",
+          "pinyin": "shenzhen",
+          "pinyinFull": "sz"
+        },
+        {
+          "name": "深圳坪山",
+          "code": "IFQ",
+          "pinyin": "shenzhenpingshan",
+          "pinyinFull": "szps"
+        },
+        {
+          "name": "深圳西",
+          "code": "OSQ",
+          "pinyin": "shenzhenxi",
+          "pinyinFull": "szx"
+        },
+        {
+          "name": "深圳机场北",
+          "code": "SBA",
+          "pinyin": "shenzhenjichangbei",
+          "pinyinFull": "szjcb"
+        }
+      ]
+    },
+    {
+      "cityName": "珠海市",
+      "provinceName": "广东省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "珠海",
+          "code": "ZHQ",
+          "pinyin": "zhuhai",
+          "pinyinFull": "zh"
+        },
+        {
+          "name": "珠海北",
+          "code": "ZIQ",
+          "pinyin": "zhuhaibei",
+          "pinyinFull": "zhb"
+        },
+        {
+          "name": "珠海机场",
+          "code": "ZJA",
+          "pinyin": "zhuhaijichang",
+          "pinyinFull": "zhjc"
+        },
+        {
+          "name": "珠海长隆",
+          "code": "ZLA",
+          "pinyin": "zhuhaichanglong",
+          "pinyinFull": "zhcl"
+        }
+      ]
+    },
+    {
+      "cityName": "汕头市",
+      "provinceName": "广东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "汕头南",
+          "code": "SNA",
+          "pinyin": "shantounan",
+          "pinyinFull": "stn"
+        },
+        {
+          "name": "汕头",
+          "code": "OTQ",
+          "pinyin": "shantou",
+          "pinyinFull": "st"
+        }
+      ]
+    },
+    {
+      "cityName": "佛山市",
+      "provinceName": "广东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "佛山",
+          "code": "FSQ",
+          "pinyin": "foshan",
+          "pinyinFull": "fs"
+        },
+        {
+          "name": "佛山西",
+          "code": "FOQ",
+          "pinyin": "foshanxi",
+          "pinyinFull": "fsx"
+        }
+      ]
+    },
+    {
+      "cityName": "江门市",
+      "provinceName": "广东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "江门",
+          "code": "JOQ",
+          "pinyin": "jiangmen",
+          "pinyinFull": "jm"
+        },
+        {
+          "name": "江门东",
+          "code": "JWQ",
+          "pinyin": "jiangmendong",
+          "pinyinFull": "jmd"
+        }
+      ]
+    },
+    {
+      "cityName": "湛江市",
+      "provinceName": "广东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "湛江",
+          "code": "ZJZ",
+          "pinyin": "zhanjiang",
+          "pinyinFull": "zj"
+        },
+        {
+          "name": "湛江西",
+          "code": "ZWQ",
+          "pinyin": "zhanjiangxi",
+          "pinyinFull": "zjx"
+        }
+      ]
+    },
+    {
+      "cityName": "茂名市",
+      "provinceName": "广东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "茂名",
+          "code": "MDQ",
+          "pinyin": "maoming",
+          "pinyinFull": "mm"
+        },
+        {
+          "name": "茂名西",
+          "code": "MMZ",
+          "pinyin": "maomingxi",
+          "pinyinFull": "mmx"
+        }
+      ]
+    },
+    {
+      "cityName": "肇庆市",
+      "provinceName": "广东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "肇庆东",
+          "code": "FCQ",
+          "pinyin": "zhaoqingdong",
+          "pinyinFull": "zqd"
+        },
+        {
+          "name": "肇庆",
+          "code": "ZVQ",
+          "pinyin": "zhaoqing",
+          "pinyinFull": "zq"
+        }
+      ]
+    },
+    {
+      "cityName": "惠州市",
+      "provinceName": "广东省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "惠州北",
+          "code": "HUA",
+          "pinyin": "huizhoubei",
+          "pinyinFull": "hzb"
+        },
+        {
+          "name": "惠州",
+          "code": "HCQ",
+          "pinyin": "huizhou",
+          "pinyinFull": "hz"
+        },
+        {
+          "name": "惠州西",
+          "code": "VXQ",
+          "pinyin": "huizhouxi",
+          "pinyinFull": "hzx"
+        },
+        {
+          "name": "惠州南",
+          "code": "KNA",
+          "pinyin": "huizhounan",
+          "pinyinFull": "hzn"
+        }
+      ]
+    },
+    {
+      "cityName": "梅州市",
+      "provinceName": "广东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "梅州",
+          "code": "MOQ",
+          "pinyin": "meizhou",
+          "pinyinFull": "mz"
+        },
+        {
+          "name": "梅州西",
+          "code": "MXA",
+          "pinyin": "meizhouxi",
+          "pinyinFull": "mzx"
+        }
+      ]
+    },
+    {
+      "cityName": "汕尾市",
+      "provinceName": "广东省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "汕尾",
+          "code": "OGQ",
+          "pinyin": "shanwei",
+          "pinyinFull": "sw"
+        }
+      ]
+    },
+    {
+      "cityName": "河源市",
+      "provinceName": "广东省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "河源东",
+          "code": "HEA",
+          "pinyin": "heyuandong",
+          "pinyinFull": "hyd"
+        },
+        {
+          "name": "河源",
+          "code": "VIQ",
+          "pinyin": "heyuan",
+          "pinyinFull": "hy"
+        },
+        {
+          "name": "河源北",
+          "code": "HYA",
+          "pinyin": "heyuanbei",
+          "pinyinFull": "hyb"
+        }
+      ]
+    },
+    {
+      "cityName": "阳江市",
+      "provinceName": "广东省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "阳江",
+          "code": "WRQ",
+          "pinyin": "yangjiang",
+          "pinyinFull": "yj"
+        }
+      ]
+    },
+    {
+      "cityName": "清远市",
+      "provinceName": "广东省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "清远",
+          "code": "QBQ",
+          "pinyin": "qingyuan",
+          "pinyinFull": "qy"
+        }
+      ]
+    },
+    {
+      "cityName": "东莞市",
+      "provinceName": "广东省",
+      "stationCount": 5,
+      "stations": [
+        {
+          "name": "东莞东",
+          "code": "DMQ",
+          "pinyin": "dongguandong",
+          "pinyinFull": "dgd"
+        },
+        {
+          "name": "东莞南",
+          "code": "DNA",
+          "pinyin": "dongguannan",
+          "pinyinFull": "dgn"
+        },
+        {
+          "name": "东莞",
+          "code": "RTQ",
+          "pinyin": "dongguan",
+          "pinyinFull": "dg"
+        },
+        {
+          "name": "东莞西",
+          "code": "WGQ",
+          "pinyin": "dongguanxi",
+          "pinyinFull": "dgx"
+        },
+        {
+          "name": "东莞港",
+          "code": "DGA",
+          "pinyin": "dongguangang",
+          "pinyinFull": "dgg"
+        }
+      ]
+    },
+    {
+      "cityName": "中山市",
+      "provinceName": "广东省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "中山",
+          "code": "ZSQ",
+          "pinyin": "zhongshan",
+          "pinyinFull": "zs"
+        },
+        {
+          "name": "中山北",
+          "code": "ZGQ",
+          "pinyin": "zhongshanbei",
+          "pinyinFull": "zsb"
+        }
+      ]
+    },
+    {
+      "cityName": "潮州市",
+      "provinceName": "广东省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "潮州",
+          "code": "CKQ",
+          "pinyin": "chaozhou",
+          "pinyinFull": "cz"
+        }
+      ]
+    },
+    {
+      "cityName": "揭阳市",
+      "provinceName": "广东省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "揭阳",
+          "code": "JYA",
+          "pinyin": "jieyang",
+          "pinyinFull": "jy"
+        },
+        {
+          "name": "揭阳机场",
+          "code": "JUA",
+          "pinyin": "jieyangjichang",
+          "pinyinFull": "jyjc"
+        },
+        {
+          "name": "揭阳南",
+          "code": "JRQ",
+          "pinyin": "jieyangnan",
+          "pinyinFull": "jyn"
+        }
+      ]
+    },
+    {
+      "cityName": "云浮市",
+      "provinceName": "广东省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "云浮东",
+          "code": "IXQ",
+          "pinyin": "yunfudong",
+          "pinyinFull": "yfd"
+        }
+      ]
+    },
+    {
+      "cityName": "南宁市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "南宁北",
+          "code": "NRZ",
+          "pinyin": "nanningbei",
+          "pinyinFull": "nnb"
+        },
+        {
+          "name": "南宁东",
+          "code": "NFZ",
+          "pinyin": "nanningdong",
+          "pinyinFull": "nnd"
+        },
+        {
+          "name": "南宁",
+          "code": "NNZ",
+          "pinyin": "nanning",
+          "pinyinFull": "nn"
+        },
+        {
+          "name": "南宁西",
+          "code": "NXZ",
+          "pinyin": "nanningxi",
+          "pinyinFull": "nnx"
+        }
+      ]
+    },
+    {
+      "cityName": "柳州市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "柳州",
+          "code": "LZZ",
+          "pinyin": "liuzhou",
+          "pinyinFull": "lz"
+        }
+      ]
+    },
+    {
+      "cityName": "桂林市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "桂林北",
+          "code": "GBZ",
+          "pinyin": "guilinbei",
+          "pinyinFull": "glb"
+        },
+        {
+          "name": "桂林",
+          "code": "GLZ",
+          "pinyin": "guilin",
+          "pinyinFull": "gl"
+        },
+        {
+          "name": "桂林西",
+          "code": "GEZ",
+          "pinyin": "guilinxi",
+          "pinyinFull": "glx"
+        }
+      ]
+    },
+    {
+      "cityName": "梧州市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "梧州",
+          "code": "WZZ",
+          "pinyin": "wuzhou",
+          "pinyinFull": "wz"
+        },
+        {
+          "name": "梧州南",
+          "code": "WBZ",
+          "pinyin": "wuzhounan",
+          "pinyinFull": "wzn"
+        }
+      ]
+    },
+    {
+      "cityName": "北海市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "北海",
+          "code": "BHZ",
+          "pinyin": "beihai",
+          "pinyinFull": "bh"
+        }
+      ]
+    },
+    {
+      "cityName": "防城港市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "防城港北",
+          "code": "FBZ",
+          "pinyin": "fangchenggangbei",
+          "pinyinFull": "fcgb"
+        }
+      ]
+    },
+    {
+      "cityName": "钦州市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "钦州东",
+          "code": "QDZ",
+          "pinyin": "qinzhoudong",
+          "pinyinFull": "qzd"
+        },
+        {
+          "name": "钦州",
+          "code": "QRZ",
+          "pinyin": "qinzhou",
+          "pinyinFull": "qz"
+        }
+      ]
+    },
+    {
+      "cityName": "贵港市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "贵港",
+          "code": "GGZ",
+          "pinyin": "guigang",
+          "pinyinFull": "gg"
+        }
+      ]
+    },
+    {
+      "cityName": "玉林市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "玉林北",
+          "code": "ABZ",
+          "pinyin": "yulinbei",
+          "pinyinFull": "ylb"
+        },
+        {
+          "name": "玉林",
+          "code": "YLZ",
+          "pinyin": "yulin",
+          "pinyinFull": "yl"
+        }
+      ]
+    },
+    {
+      "cityName": "百色市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "百色",
+          "code": "BIZ",
+          "pinyin": "baise",
+          "pinyinFull": "bs"
+        }
+      ]
+    },
+    {
+      "cityName": "贺州市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "贺州",
+          "code": "HXZ",
+          "pinyin": "hezhou",
+          "pinyinFull": "hz"
+        }
+      ]
+    },
+    {
+      "cityName": "河池市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "河池西",
+          "code": "HIZ",
+          "pinyin": "hechixi",
+          "pinyinFull": "hcx"
+        }
+      ]
+    },
+    {
+      "cityName": "来宾市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "来宾北",
+          "code": "UCZ",
+          "pinyin": "laibinbei",
+          "pinyinFull": "lbb"
+        },
+        {
+          "name": "来宾",
+          "code": "UBZ",
+          "pinyin": "laibin",
+          "pinyinFull": "lb"
+        }
+      ]
+    },
+    {
+      "cityName": "崇左市",
+      "provinceName": "广西壮族自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "崇左南",
+          "code": "COZ",
+          "pinyin": "chongzuonan",
+          "pinyinFull": "czn"
+        },
+        {
+          "name": "崇左",
+          "code": "CZZ",
+          "pinyin": "chongzuo",
+          "pinyinFull": "cz"
+        }
+      ]
+    },
+    {
+      "cityName": "海口市",
+      "provinceName": "海南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "海口东",
+          "code": "HMQ",
+          "pinyin": "haikoudong",
+          "pinyinFull": "hkd"
+        },
+        {
+          "name": "海口",
+          "code": "VUQ",
+          "pinyin": "haikou",
+          "pinyinFull": "hk"
+        }
+      ]
+    },
+    {
+      "cityName": "三亚市",
+      "provinceName": "海南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "三亚",
+          "code": "SEQ",
+          "pinyin": "sanya",
+          "pinyinFull": "sy"
+        }
+      ]
+    },
+    {
+      "cityName": "琼海市",
+      "provinceName": "海南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "琼海",
+          "code": "QYQ",
+          "pinyin": "qionghai",
+          "pinyinFull": "qh"
+        }
+      ]
+    },
+    {
+      "cityName": "文昌市",
+      "provinceName": "海南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "文昌",
+          "code": "WEQ",
+          "pinyin": "wenchang",
+          "pinyinFull": "wc"
+        }
+      ]
+    },
+    {
+      "cityName": "万宁市",
+      "provinceName": "海南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "万宁",
+          "code": "WNQ",
+          "pinyin": "wanning",
+          "pinyinFull": "wn"
+        }
+      ]
+    },
+    {
+      "cityName": "东方市",
+      "provinceName": "海南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "东方",
+          "code": "UFQ",
+          "pinyin": "dongfang",
+          "pinyinFull": "df"
+        },
+        {
+          "name": "东方红",
+          "code": "DFB",
+          "pinyin": "dongfanghong",
+          "pinyinFull": "dfh"
+        }
+      ]
+    },
+    {
+      "cityName": "乐东黎族自治县",
+      "provinceName": "海南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "乐东",
+          "code": "UQQ",
+          "pinyin": "ledong",
+          "pinyinFull": "ld"
+        }
+      ]
+    },
+    {
+      "cityName": "陵水黎族自治县",
+      "provinceName": "海南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "陵水",
+          "code": "LIQ",
+          "pinyin": "lingshui",
+          "pinyinFull": "ls"
+        }
+      ]
+    },
+    {
+      "cityName": "成都市",
+      "provinceName": "四川省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "成都东",
+          "code": "ICW",
+          "pinyin": "chengdudong",
+          "pinyinFull": "cdd"
+        },
+        {
+          "name": "成都南",
+          "code": "CNW",
+          "pinyin": "chengdunan",
+          "pinyinFull": "cdn"
+        },
+        {
+          "name": "成都",
+          "code": "CDW",
+          "pinyin": "chengdu",
+          "pinyinFull": "cd"
+        },
+        {
+          "name": "成都西",
+          "code": "CMW",
+          "pinyin": "chengduxi",
+          "pinyinFull": "cdx"
+        }
+      ]
+    },
+    {
+      "cityName": "自贡市",
+      "provinceName": "四川省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "自贡北",
+          "code": "ZGW",
+          "pinyin": "zigongbei",
+          "pinyinFull": "zgb"
+        },
+        {
+          "name": "自贡",
+          "code": "ZGE",
+          "pinyin": "zigong",
+          "pinyinFull": "zg"
+        }
+      ]
+    },
+    {
+      "cityName": "攀枝花市",
+      "provinceName": "四川省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "攀枝花",
+          "code": "PRW",
+          "pinyin": "panzhihua",
+          "pinyinFull": "pzh"
+        },
+        {
+          "name": "攀枝花南",
+          "code": "PNE",
+          "pinyin": "panzhihuanan",
+          "pinyinFull": "pzhn"
+        }
+      ]
+    },
+    {
+      "cityName": "泸州市",
+      "provinceName": "四川省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "泸州",
+          "code": "LUE",
+          "pinyin": "luzhou",
+          "pinyinFull": "lz"
+        },
+        {
+          "name": "泸州东",
+          "code": "UDE",
+          "pinyin": "luzhoudong",
+          "pinyinFull": "lzd"
+        }
+      ]
+    },
+    {
+      "cityName": "德阳市",
+      "provinceName": "四川省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "德阳",
+          "code": "DYW",
+          "pinyin": "deyang",
+          "pinyinFull": "dy"
+        }
+      ]
+    },
+    {
+      "cityName": "绵阳市",
+      "provinceName": "四川省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "绵阳",
+          "code": "MYW",
+          "pinyin": "mianyang",
+          "pinyinFull": "my"
+        }
+      ]
+    },
+    {
+      "cityName": "广元市",
+      "provinceName": "四川省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "广元",
+          "code": "GYW",
+          "pinyin": "guangyuan",
+          "pinyinFull": "gy"
+        }
+      ]
+    },
+    {
+      "cityName": "遂宁市",
+      "provinceName": "四川省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "遂宁",
+          "code": "NIW",
+          "pinyin": "suining",
+          "pinyinFull": "sn"
+        }
+      ]
+    },
+    {
+      "cityName": "内江市",
+      "provinceName": "四川省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "内江北",
+          "code": "NKW",
+          "pinyin": "neijiangbei",
+          "pinyinFull": "njb"
+        },
+        {
+          "name": "内江",
+          "code": "NJW",
+          "pinyin": "neijiang",
+          "pinyinFull": "nj"
+        },
+        {
+          "name": "内江东",
+          "code": "NDE",
+          "pinyin": "neijiangdong",
+          "pinyinFull": "njd"
+        }
+      ]
+    },
+    {
+      "cityName": "乐山市",
+      "provinceName": "四川省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "乐山",
+          "code": "IVW",
+          "pinyin": "leshan",
+          "pinyinFull": "ls"
+        }
+      ]
+    },
+    {
+      "cityName": "南充市",
+      "provinceName": "四川省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "南充北",
+          "code": "NCE",
+          "pinyin": "nanchongbei",
+          "pinyinFull": "ncb"
+        },
+        {
+          "name": "南充",
+          "code": "NCW",
+          "pinyin": "nanchong",
+          "pinyinFull": "nc"
+        }
+      ]
+    },
+    {
+      "cityName": "眉山市",
+      "provinceName": "四川省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "峨眉山",
+          "code": "IXW",
+          "pinyin": "emeishan",
+          "pinyinFull": "ems"
+        },
+        {
+          "name": "眉山东",
+          "code": "IUW",
+          "pinyin": "meishandong",
+          "pinyinFull": "msd"
+        },
+        {
+          "name": "眉山",
+          "code": "MSW",
+          "pinyin": "meishan",
+          "pinyinFull": "ms"
+        }
+      ]
+    },
+    {
+      "cityName": "宜宾市",
+      "provinceName": "四川省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "宜宾西",
+          "code": "YXE",
+          "pinyin": "yibinxi",
+          "pinyinFull": "ybx"
+        },
+        {
+          "name": "宜宾东",
+          "code": "EDE",
+          "pinyin": "yibindong",
+          "pinyinFull": "ybd"
+        },
+        {
+          "name": "宜宾",
+          "code": "YKE",
+          "pinyin": "yibin",
+          "pinyinFull": "yb"
+        }
+      ]
+    },
+    {
+      "cityName": "广安市",
+      "provinceName": "四川省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "广安南",
+          "code": "VUW",
+          "pinyin": "guangannan",
+          "pinyinFull": "gan"
+        },
+        {
+          "name": "广安",
+          "code": "VJW",
+          "pinyin": "guangan",
+          "pinyinFull": "ga"
+        }
+      ]
+    },
+    {
+      "cityName": "达州市",
+      "provinceName": "四川省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "达州",
+          "code": "RXW",
+          "pinyin": "dazhou",
+          "pinyinFull": "dz"
+        }
+      ]
+    },
+    {
+      "cityName": "雅安市",
+      "provinceName": "四川省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "雅安",
+          "code": "YAE",
+          "pinyin": "yaan",
+          "pinyinFull": "ya"
+        }
+      ]
+    },
+    {
+      "cityName": "巴中市",
+      "provinceName": "四川省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "巴中东",
+          "code": "BDE",
+          "pinyin": "bazhongdong",
+          "pinyinFull": "bzd"
+        },
+        {
+          "name": "巴中",
+          "code": "IEW",
+          "pinyin": "bazhong",
+          "pinyinFull": "bz"
+        },
+        {
+          "name": "巴中西",
+          "code": "BZE",
+          "pinyin": "bazhongxi",
+          "pinyinFull": "bzx"
+        }
+      ]
+    },
+    {
+      "cityName": "资阳市",
+      "provinceName": "四川省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "资阳北",
+          "code": "FYW",
+          "pinyin": "ziyangbei",
+          "pinyinFull": "zyb"
+        },
+        {
+          "name": "资阳西",
+          "code": "ZIE",
+          "pinyin": "ziyangxi",
+          "pinyinFull": "zyx"
+        }
+      ]
+    },
+    {
+      "cityName": "贵阳市",
+      "provinceName": "贵州省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "贵阳",
+          "code": "GIW",
+          "pinyin": "guiyang",
+          "pinyinFull": "gy"
+        },
+        {
+          "name": "贵阳北",
+          "code": "KQW",
+          "pinyin": "guiyangbei",
+          "pinyinFull": "gyb"
+        },
+        {
+          "name": "贵阳东",
+          "code": "KEW",
+          "pinyin": "guiyangdong",
+          "pinyinFull": "gyd"
+        }
+      ]
+    },
+    {
+      "cityName": "六盘水市",
+      "provinceName": "贵州省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "六盘水",
+          "code": "UMW",
+          "pinyin": "liupanshui",
+          "pinyinFull": "lps"
+        },
+        {
+          "name": "六盘水东",
+          "code": "LDE",
+          "pinyin": "liupanshuidong",
+          "pinyinFull": "lpsd"
+        }
+      ]
+    },
+    {
+      "cityName": "遵义市",
+      "provinceName": "贵州省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "遵义",
+          "code": "ZYE",
+          "pinyin": "zunyi",
+          "pinyinFull": "zy"
+        },
+        {
+          "name": "遵义西",
+          "code": "ZIW",
+          "pinyin": "zunyixi",
+          "pinyinFull": "zyx"
+        },
+        {
+          "name": "遵义南",
+          "code": "ZNE",
+          "pinyin": "zunyinan",
+          "pinyinFull": "zyn"
+        }
+      ]
+    },
+    {
+      "cityName": "安顺市",
+      "provinceName": "贵州省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "安顺",
+          "code": "ASW",
+          "pinyin": "anshun",
+          "pinyinFull": "as"
+        },
+        {
+          "name": "安顺西",
+          "code": "ASE",
+          "pinyin": "anshunxi",
+          "pinyinFull": "asx"
+        }
+      ]
+    },
+    {
+      "cityName": "毕节市",
+      "provinceName": "贵州省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "毕节",
+          "code": "BOE",
+          "pinyin": "bijie",
+          "pinyinFull": "bj"
+        }
+      ]
+    },
+    {
+      "cityName": "铜仁市",
+      "provinceName": "贵州省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "铜仁",
+          "code": "RDQ",
+          "pinyin": "tongren",
+          "pinyinFull": "tr"
+        },
+        {
+          "name": "铜仁南",
+          "code": "TNW",
+          "pinyin": "tongrennan",
+          "pinyinFull": "trn"
+        }
+      ]
+    },
+    {
+      "cityName": "黔西南布依族苗族自治州",
+      "provinceName": "贵州省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "黔西",
+          "code": "QXE",
+          "pinyin": "qianxi",
+          "pinyinFull": "qx"
+        }
+      ]
+    },
+    {
+      "cityName": "昆明市",
+      "provinceName": "云南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "昆明",
+          "code": "KMM",
+          "pinyin": "kunming",
+          "pinyinFull": "km"
+        },
+        {
+          "name": "昆明南",
+          "code": "KOM",
+          "pinyin": "kunmingnan",
+          "pinyinFull": "kmn"
+        }
+      ]
+    },
+    {
+      "cityName": "曲靖市",
+      "provinceName": "云南省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "曲靖北",
+          "code": "QBM",
+          "pinyin": "qujingbei",
+          "pinyinFull": "qjb"
+        },
+        {
+          "name": "曲靖",
+          "code": "QJM",
+          "pinyin": "qujing",
+          "pinyinFull": "qj"
+        }
+      ]
+    },
+    {
+      "cityName": "玉溪市",
+      "provinceName": "云南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "玉溪",
+          "code": "AXM",
+          "pinyin": "yuxi",
+          "pinyinFull": "yx"
+        }
+      ]
+    },
+    {
+      "cityName": "保山市",
+      "provinceName": "云南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "保山",
+          "code": "BAM",
+          "pinyin": "baoshan",
+          "pinyinFull": "bs"
+        }
+      ]
+    },
+    {
+      "cityName": "昭通市",
+      "provinceName": "云南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "昭通",
+          "code": "ZDW",
+          "pinyin": "zhaotong",
+          "pinyinFull": "zt"
+        }
+      ]
+    },
+    {
+      "cityName": "丽江市",
+      "provinceName": "云南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "丽江",
+          "code": "LHM",
+          "pinyin": "lijiang",
+          "pinyinFull": "lj"
+        }
+      ]
+    },
+    {
+      "cityName": "普洱市",
+      "provinceName": "云南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "普洱",
+          "code": "PEM",
+          "pinyin": "puer",
+          "pinyinFull": "pe"
+        }
+      ]
+    },
+    {
+      "cityName": "临沧市",
+      "provinceName": "云南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "临沧",
+          "code": "LXM",
+          "pinyin": "lincang",
+          "pinyinFull": "lc"
+        }
+      ]
+    },
+    {
+      "cityName": "楚雄彝族自治州",
+      "provinceName": "云南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "楚雄",
+          "code": "CUM",
+          "pinyin": "chuxiong",
+          "pinyinFull": "cx"
+        }
+      ]
+    },
+    {
+      "cityName": "红河哈尼族彝族自治州",
+      "provinceName": "云南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "红河",
+          "code": "HHM",
+          "pinyin": "honghe",
+          "pinyinFull": "hh"
+        }
+      ]
+    },
+    {
+      "cityName": "西双版纳傣族自治州",
+      "provinceName": "云南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "西双版纳",
+          "code": "ENM",
+          "pinyin": "xishuangbanna",
+          "pinyinFull": "xsbn"
+        }
+      ]
+    },
+    {
+      "cityName": "大理白族自治州",
+      "provinceName": "云南省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "大理",
+          "code": "DKM",
+          "pinyin": "dali",
+          "pinyinFull": "dl"
+        }
+      ]
+    },
+    {
+      "cityName": "拉萨市",
+      "provinceName": "西藏自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "拉萨",
+          "code": "LSO",
+          "pinyin": "lasa",
+          "pinyinFull": "ls"
+        }
+      ]
+    },
+    {
+      "cityName": "日喀则市",
+      "provinceName": "西藏自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "日喀则",
+          "code": "RKO",
+          "pinyin": "rikaze",
+          "pinyinFull": "rkz"
+        }
+      ]
+    },
+    {
+      "cityName": "林芝市",
+      "provinceName": "西藏自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "林芝",
+          "code": "LZO",
+          "pinyin": "linzhi",
+          "pinyinFull": "lz"
+        }
+      ]
+    },
+    {
+      "cityName": "山南市",
+      "provinceName": "西藏自治区",
+      "stationCount": 11,
+      "stations": [
+        {
+          "name": "砀山南",
+          "code": "PRH",
+          "pinyin": "dangshannan",
+          "pinyinFull": "dsn"
+        },
+        {
+          "name": "花山南",
+          "code": "KNN",
+          "pinyin": "huashannan",
+          "pinyinFull": "hsn"
+        },
+        {
+          "name": "昆山南",
+          "code": "KNH",
+          "pinyin": "kunshannan",
+          "pinyinFull": "ksn"
+        },
+        {
+          "name": "乳山南",
+          "code": "REK",
+          "pinyin": "rushannan",
+          "pinyinFull": "rsn"
+        },
+        {
+          "name": "石景山南",
+          "code": "SRP",
+          "pinyin": "shijingshannan",
+          "pinyinFull": "sjsn"
+        },
+        {
+          "name": "韶山南",
+          "code": "INQ",
+          "pinyin": "shaoshannan",
+          "pinyinFull": "ssn"
+        },
+        {
+          "name": "石嘴山南",
+          "code": "QQJ",
+          "pinyin": "shizuishannan",
+          "pinyinFull": "szsn"
+        },
+        {
+          "name": "玉山南",
+          "code": "YGG",
+          "pinyin": "yushannan",
+          "pinyinFull": "ysn"
+        },
+        {
+          "name": "冠豸山南",
+          "code": "GSS",
+          "pinyin": "guanzhaishannan",
+          "pinyinFull": "gzn"
+        },
+        {
+          "name": "含山南",
+          "code": "HSU",
+          "pinyin": "hanshannan",
+          "pinyinFull": "hsn"
+        },
+        {
+          "name": "山南",
+          "code": "SAO",
+          "pinyin": "shannan",
+          "pinyinFull": "sna"
+        }
+      ]
+    },
+    {
+      "cityName": "那曲市",
+      "provinceName": "西藏自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "那曲",
+          "code": "NQO",
+          "pinyin": "naqu",
+          "pinyinFull": "nq"
+        }
+      ]
+    },
+    {
+      "cityName": "阿里地区",
+      "provinceName": "西藏自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "阿里河",
+          "code": "AHX",
+          "pinyin": "alihe",
+          "pinyinFull": "alh"
+        }
+      ]
+    },
+    {
+      "cityName": "西安市",
+      "provinceName": "陕西省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "西安北",
+          "code": "EAY",
+          "pinyin": "xianbei",
+          "pinyinFull": "xab"
+        },
+        {
+          "name": "西安",
+          "code": "XAY",
+          "pinyin": "xian",
+          "pinyinFull": "xa"
+        },
+        {
+          "name": "西安西",
+          "code": "EGY",
+          "pinyin": "xianxi",
+          "pinyinFull": "xax"
+        }
+      ]
+    },
+    {
+      "cityName": "铜川市",
+      "provinceName": "陕西省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "铜川东",
+          "code": "TCY",
+          "pinyin": "tongchuandong",
+          "pinyinFull": "tcd"
+        }
+      ]
+    },
+    {
+      "cityName": "宝鸡市",
+      "provinceName": "陕西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "宝鸡",
+          "code": "BJY",
+          "pinyin": "baoji",
+          "pinyinFull": "bj"
+        },
+        {
+          "name": "宝鸡南",
+          "code": "BBY",
+          "pinyin": "baojinan",
+          "pinyinFull": "bjn"
+        }
+      ]
+    },
+    {
+      "cityName": "咸阳市",
+      "provinceName": "陕西省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "咸阳",
+          "code": "XYY",
+          "pinyin": "xianyang",
+          "pinyinFull": "xy"
+        },
+        {
+          "name": "咸阳西",
+          "code": "XOY",
+          "pinyin": "xianyangxi",
+          "pinyinFull": "xyx"
+        },
+        {
+          "name": "咸阳北",
+          "code": "EBY",
+          "pinyin": "xianyangbei",
+          "pinyinFull": "xyb"
+        }
+      ]
+    },
+    {
+      "cityName": "渭南市",
+      "provinceName": "陕西省",
+      "stationCount": 5,
+      "stations": [
+        {
+          "name": "渭南",
+          "code": "WNY",
+          "pinyin": "weinan",
+          "pinyinFull": "wn"
+        },
+        {
+          "name": "渭南北",
+          "code": "WBY",
+          "pinyin": "weinanbei",
+          "pinyinFull": "wnb"
+        },
+        {
+          "name": "渭南西",
+          "code": "WXY",
+          "pinyin": "weinanxi",
+          "pinyinFull": "wnx"
+        },
+        {
+          "name": "渭南南",
+          "code": "WVY",
+          "pinyin": "weinannan",
+          "pinyinFull": "wnn"
+        },
+        {
+          "name": "渭南镇",
+          "code": "WNJ",
+          "pinyin": "weinanzhen",
+          "pinyinFull": "wnz"
+        }
+      ]
+    },
+    {
+      "cityName": "延安市",
+      "provinceName": "陕西省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "延安",
+          "code": "YWY",
+          "pinyin": "yanan",
+          "pinyinFull": "ya"
+        }
+      ]
+    },
+    {
+      "cityName": "汉中市",
+      "provinceName": "陕西省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "汉中",
+          "code": "HOY",
+          "pinyin": "hanzhong",
+          "pinyinFull": "hz"
+        }
+      ]
+    },
+    {
+      "cityName": "榆林市",
+      "provinceName": "陕西省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "榆林",
+          "code": "ALY",
+          "pinyin": "yulin",
+          "pinyinFull": "yl"
+        }
+      ]
+    },
+    {
+      "cityName": "安康市",
+      "provinceName": "陕西省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "安康",
+          "code": "AKY",
+          "pinyin": "ankang",
+          "pinyinFull": "ak"
+        }
+      ]
+    },
+    {
+      "cityName": "商洛市",
+      "provinceName": "陕西省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "商洛",
+          "code": "OLY",
+          "pinyin": "shangluo",
+          "pinyinFull": "sl"
+        },
+        {
+          "name": "商洛北",
+          "code": "SBY",
+          "pinyin": "shangluobei",
+          "pinyinFull": "slb"
+        }
+      ]
+    },
+    {
+      "cityName": "兰州市",
+      "provinceName": "甘肃省",
+      "stationCount": 4,
+      "stations": [
+        {
+          "name": "兰州东",
+          "code": "LVJ",
+          "pinyin": "lanzhoudong",
+          "pinyinFull": "lzd"
+        },
+        {
+          "name": "兰州",
+          "code": "LZJ",
+          "pinyin": "lanzhou",
+          "pinyinFull": "lz"
+        },
+        {
+          "name": "兰州新区",
+          "code": "LQJ",
+          "pinyin": "lanzhouxinqu",
+          "pinyinFull": "lzxq"
+        },
+        {
+          "name": "兰州西",
+          "code": "LAJ",
+          "pinyin": "lanzhouxi",
+          "pinyinFull": "lzx"
+        }
+      ]
+    },
+    {
+      "cityName": "嘉峪关市",
+      "provinceName": "甘肃省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "嘉峪关",
+          "code": "JGJ",
+          "pinyin": "jiayuguan",
+          "pinyinFull": "jyg"
+        },
+        {
+          "name": "嘉峪关南",
+          "code": "JBJ",
+          "pinyin": "jiayuguannan",
+          "pinyinFull": "jygn"
+        }
+      ]
+    },
+    {
+      "cityName": "金昌市",
+      "provinceName": "甘肃省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "金昌",
+          "code": "JCJ",
+          "pinyin": "jinchang",
+          "pinyinFull": "jc"
+        }
+      ]
+    },
+    {
+      "cityName": "白银市",
+      "provinceName": "甘肃省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "白银西",
+          "code": "BXJ",
+          "pinyin": "baiyinxi",
+          "pinyinFull": "byx"
+        },
+        {
+          "name": "白银市",
+          "code": "BNJ",
+          "pinyin": "baiyinshi",
+          "pinyinFull": "bys"
+        },
+        {
+          "name": "白银南",
+          "code": "BVJ",
+          "pinyin": "baiyinnan",
+          "pinyinFull": "byn"
+        }
+      ]
+    },
+    {
+      "cityName": "天水市",
+      "provinceName": "甘肃省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "天水",
+          "code": "TSJ",
+          "pinyin": "tianshui",
+          "pinyinFull": "ts"
+        },
+        {
+          "name": "天水南",
+          "code": "TIJ",
+          "pinyin": "tianshuinan",
+          "pinyinFull": "tsn"
+        }
+      ]
+    },
+    {
+      "cityName": "武威市",
+      "provinceName": "甘肃省",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "武威东",
+          "code": "WDJ",
+          "pinyin": "wuweidong",
+          "pinyinFull": "wwd"
+        },
+        {
+          "name": "武威",
+          "code": "WUJ",
+          "pinyin": "wuwei",
+          "pinyinFull": "ww"
+        },
+        {
+          "name": "武威南",
+          "code": "WWJ",
+          "pinyin": "wuweinan",
+          "pinyinFull": "wwn"
+        }
+      ]
+    },
+    {
+      "cityName": "张掖市",
+      "provinceName": "甘肃省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "张掖",
+          "code": "ZYJ",
+          "pinyin": "zhangye",
+          "pinyinFull": "zy"
+        },
+        {
+          "name": "张掖西",
+          "code": "ZEJ",
+          "pinyin": "zhangyexi",
+          "pinyinFull": "zyx"
+        }
+      ]
+    },
+    {
+      "cityName": "平凉市",
+      "provinceName": "甘肃省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "平凉",
+          "code": "PIJ",
+          "pinyin": "pingliang",
+          "pinyinFull": "pl"
+        },
+        {
+          "name": "平凉南",
+          "code": "POJ",
+          "pinyin": "pingliangnan",
+          "pinyinFull": "pln"
+        }
+      ]
+    },
+    {
+      "cityName": "酒泉市",
+      "provinceName": "甘肃省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "酒泉南",
+          "code": "JNJ",
+          "pinyin": "jiuquannan",
+          "pinyinFull": "jqn"
+        },
+        {
+          "name": "酒泉",
+          "code": "JQJ",
+          "pinyin": "jiuquan",
+          "pinyinFull": "jq"
+        }
+      ]
+    },
+    {
+      "cityName": "庆阳市",
+      "provinceName": "甘肃省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "庆阳",
+          "code": "QOJ",
+          "pinyin": "qingyang",
+          "pinyinFull": "qy"
+        },
+        {
+          "name": "庆阳山",
+          "code": "QSJ",
+          "pinyin": "qingyangshan",
+          "pinyinFull": "qys"
+        }
+      ]
+    },
+    {
+      "cityName": "定西市",
+      "provinceName": "甘肃省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "定西北",
+          "code": "DNJ",
+          "pinyin": "dingxibei",
+          "pinyinFull": "dxb"
+        },
+        {
+          "name": "定西",
+          "code": "DSJ",
+          "pinyin": "dingxi",
+          "pinyinFull": "dx"
+        }
+      ]
+    },
+    {
+      "cityName": "陇南市",
+      "provinceName": "甘肃省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "陇南",
+          "code": "INJ",
+          "pinyin": "longnan",
+          "pinyinFull": "ln"
+        }
+      ]
+    },
+    {
+      "cityName": "西宁市",
+      "provinceName": "青海省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "西宁",
+          "code": "XNO",
+          "pinyin": "xining",
+          "pinyinFull": "xn"
+        }
+      ]
+    },
+    {
+      "cityName": "海东市",
+      "provinceName": "青海省",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "海东",
+          "code": "LVO",
+          "pinyin": "haidong",
+          "pinyinFull": "hd"
+        },
+        {
+          "name": "海东西",
+          "code": "HDO",
+          "pinyin": "haidongxi",
+          "pinyinFull": "hdx"
+        }
+      ]
+    },
+    {
+      "cityName": "海北藏族自治州",
+      "provinceName": "青海省",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "海北",
+          "code": "HEB",
+          "pinyin": "haibei",
+          "pinyinFull": "hb"
+        }
+      ]
+    },
+    {
+      "cityName": "银川市",
+      "provinceName": "宁夏回族自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "银川",
+          "code": "YIJ",
+          "pinyin": "yinchuan",
+          "pinyinFull": "yc"
+        }
+      ]
+    },
+    {
+      "cityName": "石嘴山市",
+      "provinceName": "宁夏回族自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "石嘴山",
+          "code": "OZJ",
+          "pinyin": "shizuishan",
+          "pinyinFull": "szs"
+        }
+      ]
+    },
+    {
+      "cityName": "吴忠市",
+      "provinceName": "宁夏回族自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "吴忠",
+          "code": "WVJ",
+          "pinyin": "wuzhong",
+          "pinyinFull": "wz"
+        }
+      ]
+    },
+    {
+      "cityName": "固原市",
+      "provinceName": "宁夏回族自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "固原",
+          "code": "GUJ",
+          "pinyin": "guyuan",
+          "pinyinFull": "gy"
+        }
+      ]
+    },
+    {
+      "cityName": "中卫市",
+      "provinceName": "宁夏回族自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "中卫",
+          "code": "ZWJ",
+          "pinyin": "zhongwei",
+          "pinyinFull": "zw"
+        },
+        {
+          "name": "中卫南",
+          "code": "ZTJ",
+          "pinyin": "zhongweinan",
+          "pinyinFull": "zwn"
+        }
+      ]
+    },
+    {
+      "cityName": "乌鲁木齐市",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "乌鲁木齐南",
+          "code": "WMR",
+          "pinyin": "wulumuqinan",
+          "pinyinFull": "wlmqn"
+        },
+        {
+          "name": "乌鲁木齐",
+          "code": "WAR",
+          "pinyin": "wulumuqi",
+          "pinyinFull": "wlmq"
+        }
+      ]
+    },
+    {
+      "cityName": "克拉玛依市",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "克拉玛依",
+          "code": "KHR",
+          "pinyin": "kelamayi",
+          "pinyinFull": "klmy"
+        }
+      ]
+    },
+    {
+      "cityName": "吐鲁番市",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 3,
+      "stations": [
+        {
+          "name": "吐鲁番北",
+          "code": "TAR",
+          "pinyin": "tulufanbei",
+          "pinyinFull": "tlfb"
+        },
+        {
+          "name": "吐鲁番",
+          "code": "TFR",
+          "pinyin": "tulufan",
+          "pinyinFull": "tlf"
+        },
+        {
+          "name": "鲁番",
+          "code": "LVM",
+          "pinyin": "lufan",
+          "pinyinFull": "lf"
+        }
+      ]
+    },
+    {
+      "cityName": "哈密市",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "哈密",
+          "code": "HMR",
+          "pinyin": "hami",
+          "pinyinFull": "hm"
+        }
+      ]
+    },
+    {
+      "cityName": "阿克苏地区",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "阿克苏",
+          "code": "ASR",
+          "pinyin": "akesu",
+          "pinyinFull": "aks"
+        }
+      ]
+    },
+    {
+      "cityName": "喀什地区",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "喀什",
+          "code": "KSR",
+          "pinyin": "kashi",
+          "pinyinFull": "ks"
+        }
+      ]
+    },
+    {
+      "cityName": "和田地区",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "和田",
+          "code": "VTR",
+          "pinyin": "hetian",
+          "pinyinFull": "ht"
+        }
+      ]
+    },
+    {
+      "cityName": "塔城地区",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "塔城",
+          "code": "TZR",
+          "pinyin": "tacheng",
+          "pinyinFull": "tc"
+        }
+      ]
+    },
+    {
+      "cityName": "阿勒泰地区",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "阿勒泰",
+          "code": "AUR",
+          "pinyin": "aletai",
+          "pinyinFull": "alt"
+        }
+      ]
+    },
+    {
+      "cityName": "石河子市",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "石河子",
+          "code": "SZR",
+          "pinyin": "shihezi",
+          "pinyinFull": "shz"
+        }
+      ]
+    },
+    {
+      "cityName": "阿拉尔市",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "阿拉尔",
+          "code": "AOR",
+          "pinyin": "alaer",
+          "pinyinFull": "ale"
+        }
+      ]
+    },
+    {
+      "cityName": "图木舒克市",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "图木舒克",
+          "code": "TMR",
+          "pinyin": "tumushuke",
+          "pinyinFull": "tmsk"
+        }
+      ]
+    },
+    {
+      "cityName": "五家渠市",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "五家",
+          "code": "WUB",
+          "pinyin": "wujia",
+          "pinyinFull": "wj"
+        }
+      ]
+    },
+    {
+      "cityName": "北屯市",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 2,
+      "stations": [
+        {
+          "name": "北屯市",
+          "code": "BXR",
+          "pinyin": "beitunshi",
+          "pinyinFull": "bts"
+        },
+        {
+          "name": "北屯",
+          "code": "BYP",
+          "pinyin": "beitun",
+          "pinyinFull": "bt"
+        }
+      ]
+    },
+    {
+      "cityName": "铁门关市",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "铁门关",
+          "code": "XAR",
+          "pinyin": "tiemenguan",
+          "pinyinFull": "tmg"
+        }
+      ]
+    },
+    {
+      "cityName": "双河市",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "双河市",
+          "code": "OHR",
+          "pinyin": "shuangheshi",
+          "pinyinFull": "shs"
+        }
+      ]
+    },
+    {
+      "cityName": "昆玉市",
+      "provinceName": "新疆维吾尔自治区",
+      "stationCount": 1,
+      "stations": [
+        {
+          "name": "昆玉",
+          "code": "ESR",
+          "pinyin": "kunyu",
+          "pinyinFull": "ky"
+        }
+      ]
+    }
+  ]
+}
