@@ -26,7 +26,13 @@ fun saveTicket(context: Context, t: Journey) {
                 canvas.drawText(text, x, y, paint)
             }
             line("专注列车    /    FOCUS TRAIN", 72f, 108f, 40f, true)
-            line("到站纪念票      " + t.route.number, 72f, 923f, 42f, true)
+            line(
+                "到站纪念票      " + t.route.number + "      ·      " + t.purpose.title,
+                72f,
+                923f,
+                42f,
+                true,
+            )
             line(t.route.label, 72f, 1075f, 92f, true)
             line(
                 t.route.vehicle.title + "   ·   " + t.route.length + "   ·   " + span(t.duration),
@@ -38,7 +44,7 @@ fun saveTicket(context: Context, t: Journey) {
             for (i in 0..34) canvas.drawLine(72f + i * 30, 1280f, 89f + i * 30, 1280f, paint)
             line(date(t), 72f, 1410f, 48f)
             paint.color = 0xffb8492c.toInt()
-            line("已抵达", 905f, 1410f, 56f, true)
+            line(if (t.delay > 0) "晚点抵达" else "准时到站", 880f, 1410f, 54f, true)
             val resolver = app.contentResolver
             val v =
                 ContentValues().apply {

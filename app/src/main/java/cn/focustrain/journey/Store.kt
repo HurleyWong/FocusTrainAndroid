@@ -5,6 +5,7 @@ import android.content.*
 import android.media.*
 import android.os.*
 import androidx.compose.runtime.*
+import java.time.LocalDate
 import kotlinx.coroutines.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -103,6 +104,10 @@ class Store private constructor(val app: Application) {
             put("s", t.start)
             put("p", t.pausedAt)
             put("t", t.pausedTotal)
+            put("purpose", t.purpose.name)
+            put("note", t.note)
+            t.stoppedAt?.let { put("stopped", it) }
+            t.creditDate?.let { put("date", it.toString()) }
         }
 
     private fun decode(j: JSONObject) =
@@ -126,6 +131,10 @@ class Store private constructor(val app: Application) {
             j.getLong("s"),
             j.getLong("p"),
             j.getLong("t"),
+            purpose = Purpose.valueOf(j.optString("purpose", "FREE")),
+            stoppedAt = if (j.has("stopped")) j.getLong("stopped") else null,
+            creditDate = if (j.has("date")) LocalDate.parse(j.getString("date")) else null,
+            note = j.optString("note", ""),
         )
 
     var route by
@@ -157,6 +166,51 @@ class Store private constructor(val app: Application) {
 
     val notifications = app.getSystemService(NotificationManager::class.java)
     private val alarms = app.getSystemService(AlarmManager::class.java)
+    var theme by mutableStateOf(ThemeMode.valueOf(prefs.getString("theme", "SYSTEM")!!))
+        private set
+
+    var purpose by mutableStateOf(Purpose.valueOf(prefs.getString("purpose", "FREE")!!))
+        private set
+
+    var goals by
+        mutableStateOf(
+            JSONObject(prefs.getString("goals", "{}")!!).let { obj ->
+                GoalBook(
+                    obj.keys().asSequence().associate { LocalDate.parse(it) to obj.getInt(it) }
+                )
+            }
+        )
+        private set
+
+    fun setDailyGoal(minutes: Int) {
+        goals = goals.set(LocalDate.now(), minutes)
+        val obj = JSONObject()
+        goals.changes.forEach { (day, value) -> obj.put(day.toString(), value) }
+        prefs.edit().putString("goals", obj.toString()).apply()
+        TicketWidget.refresh(app, this)
+    }
+
+    fun applyTheme(mode: ThemeMode) {
+        theme = mode
+        prefs.edit().putString("theme", mode.name).apply()
+    }
+
+    fun choosePurpose(value: Purpose) {
+        if (active != null) return
+        purpose = value
+        prefs.edit().putString("purpose", value.name).apply()
+    }
+
+    suspend fun suggest(origin: Station, budget: Int) =
+        withContext(Dispatchers.Default) {
+            timetable
+                .suggestions(origin.name, budget, byName.keys)
+                .asSequence()
+                .filter { planner.find(origin, byName.getValue(it.station)) != null }
+                .take(24)
+                .toList()
+        }
+
     private val alarm =
         PendingIntent.getBroadcast(
             app,
@@ -217,6 +271,7 @@ class Store private constructor(val app: Application) {
                 route,
                 if (minutes == 0) route.trainDuration else minutes * 60000L,
                 System.currentTimeMillis(),
+                purpose = purpose,
             )
         )
     }
@@ -227,6 +282,44 @@ class Store private constructor(val app: Application) {
     }
 
     fun reset() = update(null)
+
+    private fun records(): String =
+        JSONArray().apply { history.forEach { put(encode(it)) } }.toString()
+
+    private fun archive(t: Journey, clear: Boolean) {
+        val record =
+            t.copy(
+                route =
+                    t.route.copy(
+                        track = null,
+                        train = null,
+                        recordedKm = t.route.km,
+                        scheduledDuration = t.route.trainDuration,
+                    ),
+                creditDate = localDay(t.stoppedAt ?: t.end),
+            )
+        history = listOf(record) + history
+        val edit = prefs.edit().putString("past", records())
+        if (clear) {
+            active = null
+            edit.remove("active")
+        }
+        edit.apply()
+    }
+
+    fun cancelTrip() {
+        val t = active ?: return
+        val now = System.currentTimeMillis()
+        if (finish(now)) return
+        archive(t.copy(stoppedAt = now), true)
+        sync()
+    }
+
+    fun annotate(start: Long, text: String) {
+        history =
+            history.map { if (it.start == start) it.copy(note = text.trim().take(200)) else it }
+        prefs.edit().putString("past", records()).apply()
+    }
 
     private fun update(t: Journey?) {
         active = t
@@ -251,12 +344,7 @@ class Store private constructor(val app: Application) {
         val t = active ?: return false
         if (t.remaining(now) > 0) return false
         if (history.firstOrNull()?.start != t.start) {
-            history =
-                listOf(t.copy(route = t.route.copy(track = null, recordedKm = t.route.km))) +
-                    history
-            val a = JSONArray()
-            history.forEach { a.put(encode(it)) }
-            prefs.edit().putString("past", a.toString()).apply()
+            archive(t, false)
             alarms.cancel(alarm)
             app.stopService(Intent(app, Ambience::class.java))
             if (notifications.areNotificationsEnabled()) {

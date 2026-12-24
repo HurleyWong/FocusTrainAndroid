@@ -62,6 +62,12 @@ private data class Basemap(val image: android.graphics.Bitmap, val projection: P
 
 @Composable
 fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Unit = {}) {
+    val night = LocalNight.current
+    val pine = Pine
+    val rust = Rust
+    val ink = Ink
+    val muted = Muted
+    val labelColor = Tile
     val r = s.route
     val track = r.track
     if (track == null) {
@@ -150,7 +156,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
     // A low-resolution, wide terrain layer covers newly exposed edges during
     // pinches and fast pans while the detailed bitmap is still rendering.
     val overview by
-        key(track, viewport) {
+        key(track, viewport, night) {
             produceState<Basemap?>(null, terrain, full) {
                 if (full && terrain != null && fit > 0) {
                     val wide =
@@ -158,6 +164,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                     value =
                         withContext(Dispatchers.Default) {
                             rasterize(
+                                night,
                                 terrain,
                                 emptyList(),
                                 wide,
@@ -172,7 +179,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
             }
         }
     val background by
-        key(track, viewport) {
+        key(track, viewport, night) {
             produceState<Basemap?>(null, terrain, details, view, densityPx) {
                 if (viewport.width > 0 && viewport.height > 0 && terrain != null && unit > 0) {
                     // Keep the visible snapshot registered while coalescing fast gestures.
@@ -187,6 +194,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                                     center + Offset(marginX.toFloat(), marginY.toFloat()),
                                 )
                             rasterize(
+                                night,
                                 terrain,
                                 details,
                                 buffered,
@@ -218,7 +226,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                 }
         else Modifier
     val marker = pos(vehicle)
-    val water = Color(0xFFB9DEE0)
+    val water = if (night) Color(0xFF122D38) else Color(0xFFB9DEE0)
     Box(
         Modifier.fillMaxSize()
             .background(water)
@@ -268,11 +276,11 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
             val stroke = Stroke(4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
             drawPath(
                 shape,
-                Color.White,
+                if (night) Color(0xFF102622) else Color.White,
                 style = Stroke(8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
-            drawPath(shape, Color(0xff75aa9d), style = stroke)
-            drawPath(completed, Pine, style = stroke)
+            drawPath(shape, if (night) Color(0xff629f95) else Color(0xff71a89b), style = stroke)
+            drawPath(completed, pine, style = stroke)
             val used = mutableListOf<android.graphics.RectF>()
             val paddingTop = if (full) 0f else 55.dp.toPx()
             val paddingBottom = if (full) 0f else 32.dp.toPx()
@@ -364,13 +372,13 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                 drawIntoCanvas {
                     paint.style = Paint.Style.FILL
                     if (primary) {
-                        paint.color = Color.White.toArgb()
+                        paint.color = labelColor.toArgb()
                         it.nativeCanvas.drawRoundRect(box, 9.dp.toPx(), 9.dp.toPx(), paint)
                     }
-                    paint.color = if (primary) Ink.toArgb() else Muted.toArgb()
+                    paint.color = if (primary) ink.toArgb() else muted.toArgb()
                     it.nativeCanvas.drawText(name, x, y + 4.dp.toPx(), paint)
                 }
-                if (!primary && !nearLine(p.x, p.y, 6.dp.toPx())) drawCircle(Muted, 2.dp.toPx(), p)
+                if (!primary && !nearLine(p.x, p.y, 6.dp.toPx())) drawCircle(muted, 2.dp.toPx(), p)
             }
             drawName(start, r.a.name, true, start.y > end.y)
             drawName(end, r.b.name, true, start.y <= end.y)
@@ -387,7 +395,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
             }
             listOf(start, end).forEach {
                 drawCircle(Color.White, 9.dp.toPx(), it)
-                drawCircle(if (it == start) Pine else Rust, 6.dp.toPx(), it)
+                drawCircle(if (it == start) pine else rust, 6.dp.toPx(), it)
             }
         }
         if (s.active != null) {
@@ -402,7 +410,12 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                     .border(2.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(I.Train, "当前位置", Modifier.size(20.dp), tint = Color.White)
+                Icon(
+                    I.Train,
+                    "当前位置",
+                    Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                )
             }
         }
         if (full)
@@ -433,6 +446,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
 }
 
 private fun rasterize(
+    night: Boolean,
     terrain: Array<NativePath>,
     details: List<List<NativePath>>,
     view: Projection,
@@ -451,7 +465,8 @@ private fun rasterize(
             android.graphics.Bitmap.Config.ARGB_8888,
         )
     val nc = android.graphics.Canvas(bitmap)
-    nc.drawColor(0xFFB9DEE0.toInt())
+    val water = if (night) 0xFF122D38.toInt() else 0xFFB9DEE0.toInt()
+    nc.drawColor(water)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     val m = Matrix()
     m.setScale((unit * cosLat).toFloat(), -unit.toFloat())
@@ -462,12 +477,12 @@ private fun rasterize(
     nc.concat(m)
     terrain.forEachIndexed { i, path ->
         paint.style = if (i == 2) Paint.Style.STROKE else Paint.Style.FILL
-        paint.color = if (i == 0) 0xffe4edda.toInt() else 0xffb9dee0.toInt()
+        paint.color = if (i != 0) water else if (night) 0xFF233F39.toInt() else 0xffe4edda.toInt()
         paint.strokeWidth = ((1.6f * densityPx) / unit.coerceAtLeast(.001)).toFloat()
         nc.drawPath(path, paint)
     }
     if (unit > 0 && details.isNotEmpty())
-        ContextLayer.draw(nc, details, ((1.05f * densityPx) / unit).toFloat())
+        ContextLayer.draw(nc, details, night, ((1.05f * densityPx) / unit).toFloat())
 
     return Basemap(bitmap, view)
 }

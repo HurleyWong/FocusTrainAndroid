@@ -91,13 +91,16 @@ internal class ContextLayer(private val assets: AssetManager) {
             )
         }
 
-        fun draw(canvas: Canvas, tiles: List<List<Path>>, width: Float) {
+        fun draw(canvas: Canvas, tiles: List<List<Path>>, night: Boolean, width: Float) {
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = width
             paint.strokeCap = Paint.Cap.ROUND
             for (i in 0..1) {
-                paint.color = if (i == 0) 0xaffffcf3.toInt() else 0x77afc3aa
+                paint.color =
+                    if (night) {
+                        if (i == 0) 0x70486B64 else 0x757AA49C
+                    } else if (i == 0) 0xaffffcf3.toInt() else 0x77afc3aa
                 for (tile in tiles) canvas.drawPath(tile[i], paint)
             }
         }

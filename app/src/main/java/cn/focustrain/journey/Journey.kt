@@ -119,7 +119,20 @@ data class Journey(
     val start: Long,
     val pausedAt: Long = 0,
     val pausedTotal: Long = 0,
+    val purpose: Purpose = Purpose.FREE,
+    val stoppedAt: Long? = null,
+    val creditDate: java.time.LocalDate? = null,
+    val note: String = "",
 ) {
+    val cancelled
+        get() = stoppedAt != null
+
+    val elapsed
+        get() = if (stoppedAt == null) duration else duration - remaining(stoppedAt)
+
+    val delay
+        get() = pausedTotal + if (stoppedAt != null && paused) max(0L, stoppedAt - pausedAt) else 0L
+
     val paused
         get() = pausedAt != 0L
 

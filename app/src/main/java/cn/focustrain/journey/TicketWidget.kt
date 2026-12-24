@@ -26,7 +26,10 @@ class TicketWidget : AppWidgetProvider() {
             v.setTextViewText(
                 R.id.status,
                 when {
-                    t == null -> "专注列车  ·  点击出发"
+                    t == null ->
+                        Progress(s.history, java.time.LocalDate.now(), s.goals).let {
+                            "今日 ${it.done} / ${it.goal} 分钟  ·  点击出发"
+                        }
                     t.paused -> "已暂停  ·  " + clock(left)
                     left == 0L -> "已到站  ·  查看纪念票"
                     else -> t.route.vehicle.title + "  ·  " + t.route.number

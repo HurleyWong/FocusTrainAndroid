@@ -30,7 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 fun date(t: Journey): String =
-    Instant.ofEpochMilli(t.end)
+    Instant.ofEpochMilli(t.stoppedAt ?: t.end)
         .atZone(ZoneId.systemDefault())
         .format(DateTimeFormatter.ofPattern("yyyy.MM.dd   HH:mm"))
 
@@ -44,10 +44,10 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
         AlertDialog(
             close,
             title = { Text("提前结束旅程？") },
-            text = { Text("本次专注将停止，不会加入旅行票夹。") },
+            text = { Text("本次旅程将标记为退票，保留在票夹中，不计入打卡和累计里程。") },
             confirmButton = {
                 TextButton({
-                    s.reset()
+                    s.cancelTrip()
                     close()
                 }) {
                     Text("确认结束", color = Rust)
@@ -62,6 +62,9 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
             "a" -> "选择出发站"
             "b" -> "选择到达站"
             "history" -> "旅行票夹"
+            "settings" -> "偏好设置"
+            "discover" -> "按时长找站"
+            "purpose" -> "专注类型"
             "time" -> "专注时长"
             "map" -> "沿途探索"
             "vehicle" -> "选择列车"
@@ -80,6 +83,27 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                 Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             when (page) {
+                "settings" -> Preferences(s)
+                "discover" -> Discover(s, close)
+                "purpose" ->
+                    Column(
+                        Modifier.widthIn(max = 600.dp)
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .padding(18.dp)
+                    ) {
+                        Text(
+                            "选择这次旅程的专注类型，到站后可以在足迹中查看用时。",
+                            color = Muted,
+                            modifier = Modifier.padding(bottom = 16.dp),
+                        )
+                        Purpose.entries.forEach { p ->
+                            Line(p.title, "", purposeIcon(p), s.purpose == p) {
+                                s.choosePurpose(p)
+                                close()
+                            }
+                        }
+                    }
                 "a",
                 "b" -> {
                     var query by rememberSaveable { mutableStateOf("") }
@@ -325,77 +349,8 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                             }
                     }
                 }
-                "history" -> {
-                    val history = s.history
-                    LazyColumn(
-                        Modifier.fillMaxWidth(),
-                        contentPadding = PaddingValues(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
-                    ) {
-                        item {
-                            Column(
-                                Modifier.fillMaxWidth().clip(Round).background(Pine).padding(20.dp)
-                            ) {
-                                Text("累计完成  ${history.size}  次旅程", color = Color.White)
-                                Text(
-                                    span(history.sumOf { it.duration }) +
-                                        "   ·   %.1f km".format(history.sumOf { it.route.km }),
-                                    color = Color.White,
-                                    fontSize = 22.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(top = 8.dp),
-                                )
-                            }
-                        }
-                        if (history.isEmpty()) item { Text("完成第一趟旅程后，纪念票会保存在这里。", color = Muted) }
-                        items(history) { t ->
-                            Column(
-                                Modifier.fillMaxWidth()
-                                    .clip(Round)
-                                    .background(Color.White)
-                                    .padding(18.dp)
-                            ) {
-                                Text(
-                                    date(t) +
-                                        t.route.number
-                                            .takeIf { it.isNotBlank() }
-                                            ?.let { "  ·  " + it }
-                                            .orEmpty(),
-                                    color = Muted,
-                                    fontSize = 13.sp,
-                                )
-                                Text(
-                                    t.route.label,
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(vertical = 8.dp),
-                                )
-                                Text(
-                                    span(t.duration) +
-                                        "  ·  " +
-                                        t.route.length +
-                                        "  ·  " +
-                                        t.route.vehicle.title,
-                                    color = Muted,
-                                )
-                                Row {
-                                    TextButton({ saveTicket(context, t) }) { Text("保存纪念票") }
-                                    if (s.active == null)
-                                        TextButton({
-                                            s.configure(
-                                                t.route,
-                                                if (t.duration == t.route.trainDuration) 0
-                                                else (t.duration / 60000).toInt().coerceIn(1, 720),
-                                            )
-                                            close()
-                                        }) {
-                                            Text("再走一次")
-                                        }
-                                }
-                            }
-                        }
-                    }
-                }
+                "history" ->
+                    Wallet(s, Progress(s.history, LocalDate.now(), s.goals), close, go, false)
                 else ->
                     Column(
                         Modifier.widthIn(max = 600.dp)
@@ -468,7 +423,7 @@ fun Line(
         Modifier.fillMaxWidth()
             .padding(bottom = 4.dp)
             .clip(RoundedCornerShape(15.dp))
-            .background(if (chosen) Mint else Color.White)
+            .background(if (chosen) Mint else Tile)
             .clickable(onClick = tap)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

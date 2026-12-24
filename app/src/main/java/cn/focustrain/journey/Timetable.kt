@@ -49,6 +49,37 @@ class Timetable(stream: InputStream) {
             .sortedBy { it.depart % 1440 }
     }
 
+    // Scan each service only once. Retain the closest run per destination
+    // that fits the budget. A longer alternative is offered only if none fit.
+    fun suggestions(from: String, budget: Int, eligible: Set<String>): List<Suggestion> {
+        require(budget > 0)
+        val key = "\t$from,"
+        val options = mutableMapOf<String, Suggestion>()
+        for (row in rows) {
+            val at = row.indexOf(key)
+            if (at < 0) continue
+            val calls = row.substring(at + 1).split('\t')
+            val depart = calls[0].substringAfterLast(',').toInt()
+            for (i in 1 until calls.size) {
+                val (station, arrival) = calls[i].split(',')
+                if (station == from || station !in eligible) continue
+                val minutes = arrival.toInt() - depart
+                if (minutes <= 0) continue
+                val prev = options[station]?.minutes
+                if (
+                    prev != null &&
+                        (if (prev <= budget) minutes > budget || minutes <= prev
+                        else minutes >= prev)
+                )
+                    continue
+                options[station] = Suggestion(station, row.substringBefore('\t'), minutes, depart)
+            }
+        }
+        val within = options.values.filter { it.minutes <= budget }
+        return if (within.isEmpty()) options.values.sortedBy { it.minutes }.take(5)
+        else within.sortedWith(compareByDescending<Suggestion> { it.minutes }.thenBy { it.station })
+    }
+
     fun connections(name: String, outbound: Boolean): Set<String> = buildSet {
         val key = "\t$name,"
         for (row in rows) {
@@ -61,3 +92,5 @@ class Timetable(stream: InputStream) {
         }
     }
 }
+
+data class Suggestion(val station: String, val number: String, val minutes: Int, val depart: Int)
