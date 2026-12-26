@@ -4,9 +4,11 @@ import android.content.*
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import java.time.LocalDate
 import java.time.ZoneId
@@ -53,14 +55,12 @@ fun Context.checkTrain(r: Route) {
     )
 }
 
-private fun keyword(name: String) = name.removeSuffix("站") + "站 旅行"
-
-fun Context.openStation(name: String): Boolean {
+fun Context.openCity(city: City): Boolean {
     val deep =
         "xhsdiscover://search/result"
             .toUri()
             .buildUpon()
-            .appendQueryParameter("keyword", keyword(name))
+            .appendQueryParameter("keyword", city.keyword)
             .appendQueryParameter("target_search", "notes")
             .appendQueryParameter("source", "deeplink")
             .build()
@@ -68,32 +68,32 @@ fun Context.openStation(name: String): Boolean {
 }
 
 @Composable
-fun StationLinks(name: String, close: () -> Unit) {
+fun CityLinks(city: City, close: () -> Unit) {
     val context = LocalContext.current
     val web =
         "https://www.xiaohongshu.com/search_result"
             .toUri()
             .buildUpon()
-            .appendQueryParameter("keyword", keyword(name))
+            .appendQueryParameter("keyword", city.keyword)
             .appendQueryParameter("source", "web_search_result_notes")
             .build()
     val search =
         "https://www.baidu.com/s"
             .toUri()
             .buildUpon()
-            .appendQueryParameter("wd", keyword(name))
+            .appendQueryParameter("wd", city.keyword)
             .build()
-    AlertDialog(
-        onDismissRequest = close,
-        title = { Text(name.removeSuffix("站") + "站") },
-        text = {
-            Column {
-                Text("选择探索方式。小红书网页可能需要登录。", color = Muted)
-                TextButton({ context.openWeb(web) }) { Text("打开小红书网页版") }
-                TextButton({ context.openWeb(search) }) { Text("搜索车站和周边") }
-                TextButton({ context.copyLink(web) }) { Text("复制小红书链接") }
-            }
-        },
-        confirmButton = { TextButton(close) { Text("关闭") } },
-    )
+    SlideSheet(city.name + " · 城市探索", close) {
+        Text(
+            "搜索「${city.keyword}」，小红书网页版可能需要登录。",
+            color = Muted,
+            modifier = androidx.compose.ui.Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+        )
+        ActionCell("打开小红书网页版", I.OpenInBrowser, Coral) { context.openWeb(web) }
+        ActionCell("搜索城市攻略", I.TravelExplore, Blue) { context.openWeb(search) }
+        ActionCell("复制小红书链接", I.ContentCopy, Violet) {
+            context.copyLink(web)
+            close()
+        }
+    }
 }

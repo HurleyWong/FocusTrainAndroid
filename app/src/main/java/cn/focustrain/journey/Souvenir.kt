@@ -15,10 +15,10 @@ fun saveTicket(context: Context, t: Journey) {
         val result = runCatching {
             val bitmap = Bitmap.createBitmap(1200, 1530, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            canvas.drawColor(0xfffaf8ec.toInt())
+            canvas.drawColor(0xfff4f8ff.toInt())
             val art = BitmapFactory.decodeResource(app.resources, R.drawable.lake)
             canvas.drawBitmap(art, null, Rect(0, 0, 1200, 800), null)
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xff135546.toInt() }
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xff165c98.toInt() }
             fun line(text: String, x: Float, y: Float, sz: Float, bold: Boolean = false) {
                 paint.isFakeBoldText = bold
                 paint.textSize = sz
@@ -43,7 +43,7 @@ fun saveTicket(context: Context, t: Journey) {
             paint.strokeWidth = 3f
             for (i in 0..34) canvas.drawLine(72f + i * 30, 1280f, 89f + i * 30, 1280f, paint)
             line(date(t), 72f, 1410f, 48f)
-            paint.color = 0xffb8492c.toInt()
+            paint.color = 0xffd74750.toInt()
             line(if (t.delay > 0) "晚点抵达" else "准时到站", 880f, 1410f, 54f, true)
             val resolver = app.contentResolver
             val v =

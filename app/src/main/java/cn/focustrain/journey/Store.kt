@@ -2,7 +2,6 @@ package cn.focustrain.journey
 
 import android.app.*
 import android.content.*
-import android.media.*
 import android.os.*
 import androidx.compose.runtime.*
 import java.time.LocalDate
@@ -25,6 +24,7 @@ class Store private constructor(val app: Application) {
             rows.map { Station.parse(it) }.toList()
         }
     val byName = stations.associateBy { it.name }
+    val cities by lazy { CityIndex(app.assets.open("cities.tsv")) }
     val points by lazy {
         app.assets.open("points.tsv").bufferedReader().useLines { rows ->
             rows
@@ -371,9 +371,13 @@ class Arrival : BroadcastReceiver() {
 }
 
 class Ambience : Service() {
-    private var player: MediaPlayer? = null
+    private var player: AmbientPlayer? = null
     private val handler = Handler(Looper.getMainLooper())
-    private var current: Sound? = null
+    private val playbackLock by lazy {
+        getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "FocusTrain:AmbientPlayback")
+            .apply { setReferenceCounted(false) }
+    }
     private val check =
         object : Runnable {
             override fun run() {
@@ -409,23 +413,9 @@ class Ambience : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (current != store.sound) {
-            player?.release()
-            val id =
-                when (store.sound) {
-                    Sound.RAIN -> R.raw.rain
-                    Sound.SURF -> R.raw.surf
-                    else -> R.raw.rail
-                }
-            player =
-                MediaPlayer.create(this, id)?.apply {
-                    isLooping = true
-                    setWakeMode(this@Ambience, PowerManager.PARTIAL_WAKE_LOCK)
-                    setVolume(.55f, .55f)
-                    start()
-                }
-            current = store.sound
-        }
+        val output = player
+        if (output == null) player = AmbientPlayer(store.sound) else output.selected = store.sound
+        playbackLock.acquire(t.remaining(System.currentTimeMillis()) + 2000L)
         handler.removeCallbacks(check)
         check.run()
         return START_NOT_STICKY
@@ -433,7 +423,8 @@ class Ambience : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(check)
-        player?.release()
+        player?.close()
+        if (playbackLock.isHeld) playbackLock.release()
         super.onDestroy()
     }
 }

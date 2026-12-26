@@ -15,7 +15,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.*
@@ -51,86 +50,19 @@ fun Lake() {
             Modifier.fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color(0xDA071526), Color(0x79091D33), Color(0xA40E322E))
+                        listOf(Color(0xDA071526), Color(0x79091D33), Color(0xA4102339))
                     )
                 )
         )
 }
 
 @Composable
-fun RoundButton(title: String, icon: ImageVector, onClick: () -> Unit) {
-    IconButton(onClick, Modifier.size(43.dp).background(Tile.copy(.9f), CircleShape)) {
-        Icon(icon, title, tint = Pine, modifier = Modifier.size(22.dp))
-    }
-}
-
-@Composable
-fun Deck(index: Int, go: (Int) -> Unit) {
-    HorizontalDivider(color = Rule.copy(.7f))
-    Row(Modifier.fillMaxWidth().height(if (smallScreen) 55.dp else 64.dp).background(Tile)) {
-        listOf("出发" to I.Train, "足迹" to I.Insights, "票夹" to I.ConfirmationNumber).forEachIndexed {
-            i,
-            (name, icon) ->
-            val active = index == i
-            val color = if (active) Pine else Muted
-            Column(
-                Modifier.weight(1f).fillMaxHeight().clickable { go(i) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Box(
-                    Modifier.size(52.dp, 28.dp)
-                        .background(if (active) Mint else Color.Transparent, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(icon, null, Modifier.size(21.dp), tint = color)
-                }
-                Text(
-                    name,
-                    color = color,
-                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                    fontSize = 12.sp,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun DailyChip(stats: Progress, tap: () -> Unit) {
-    Row(
-        Modifier.clip(CircleShape)
-            .background(Tile.copy(.95f))
-            .clickable(onClick = tap)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
-    ) {
-        if (stats.done >= stats.goal) Icon(I.CheckCircle, null, Modifier.size(17.dp), tint = Pine)
-        else
-            CircularProgressIndicator(
-                progress = { stats.done.toFloat() / stats.goal },
-                modifier = Modifier.size(16.dp),
-                color = Pine,
-                trackColor = if (LocalNight.current) Mint else Color(0xffbbd6cd),
-                strokeWidth = 3.dp,
-            )
-        Text(
-            "今日 ${stats.done} / ${stats.goal} 分钟",
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            color = Ink,
-        )
-    }
-}
-
-@Composable
 fun Quiet(t: Journey, left: Long, progress: Double, exit: () -> Unit, pause: () -> Unit) {
-    val fg = Color(0xffe4f4ec)
-    val accent = Color(0xff9edbc4)
+    val fg = Color(0xffe7f3ff)
+    val accent = Color(0xff78caff)
     Box(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xff152f30), Color(0xff071817))))
+            .background(Brush.verticalGradient(listOf(Color(0xff182f49), Color(0xff07111e))))
             .safeDrawingPadding()
             .pointerInput(Unit) { detectTapGestures(onDoubleTap = { exit() }) },
         contentAlignment = Alignment.Center,
@@ -169,7 +101,7 @@ fun Quiet(t: Journey, left: Long, progress: Double, exit: () -> Unit, pause: () 
                 progress = { progress.toFloat() },
                 modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
                 color = accent,
-                trackColor = Color(0xff30504c),
+                trackColor = Color(0xff2a4663),
             )
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -196,8 +128,7 @@ fun SelectPill(text: String, active: Boolean, tap: () -> Unit) {
         text,
         modifier =
             Modifier.clip(CircleShape)
-                .background(if (active) Pine else Tile)
-                .border(1.dp, if (active) Pine else Rule, CircleShape)
+                .background(if (active) Accent else Tile)
                 .clickable(onClick = tap)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         color = if (active) MaterialTheme.colorScheme.onPrimary else Ink,
@@ -221,7 +152,12 @@ fun Discover(s: Store, close: () -> Unit) {
             }
         }
     Column(Modifier.widthIn(max = 620.dp).fillMaxWidth().padding(horizontal = 18.dp)) {
-        Text("从 ${from.name} 出发", fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "从 ${from.name} 出发",
+            modifier = Modifier.padding(top = 16.dp),
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+        )
         Spacer(Modifier.height(14.dp))
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
@@ -282,7 +218,7 @@ fun Discover(s: Store, close: () -> Unit) {
                                     "${v.minutes} 分钟",
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Pine,
+                                    color = Accent,
                                 )
                                 Text(
                                     when {
@@ -290,7 +226,7 @@ fun Discover(s: Store, close: () -> Unit) {
                                         diff > 0 -> "余 $diff 分钟"
                                         else -> "超出 ${-diff} 分钟"
                                     },
-                                    color = if (diff < 0) Rust else Muted,
+                                    color = if (diff < 0) AlertRed else Muted,
                                     fontSize = 12.sp,
                                     modifier = Modifier.padding(top = 5.dp),
                                 )
@@ -363,45 +299,31 @@ fun Preferences(s: Store) {
             .verticalScroll(rememberScrollState())
             .padding(18.dp)
     ) {
-        Text(
-            "专注计划",
-            fontWeight = FontWeight.Bold,
-            fontSize = 17.sp,
-            modifier = Modifier.padding(bottom = 12.dp),
-        )
-        Line("每日目标", "每天 ${s.goals.on(LocalDate.now())} 分钟", I.Flag, false) { edit = true }
-        Text(
-            "外观",
-            fontWeight = FontWeight.Bold,
-            fontSize = 17.sp,
-            modifier = Modifier.padding(vertical = 14.dp),
-        )
-        ThemeMode.entries.forEach { mode ->
-            Line(
-                mode.title,
-                "",
-                when (mode) {
-                    ThemeMode.SYSTEM -> I.Contrast
-                    ThemeMode.DARK -> I.DarkMode
-                    ThemeMode.LIGHT -> I.LightMode
-                },
-                s.theme == mode,
-            ) {
-                s.applyTheme(mode)
+        SectionTitle("专注计划")
+        Group {
+            ActionCell("每日目标", I.Flag, Coral, "${s.goals.on(LocalDate.now())} 分钟") { edit = true }
+        }
+        SectionTitle("外观")
+        Group {
+            ThemeMode.entries.forEachIndexed { index, mode ->
+                if (index > 0) Separator()
+                val (icon, tint) =
+                    when (mode) {
+                        ThemeMode.SYSTEM -> I.Contrast to Blue
+                        ThemeMode.LIGHT -> I.LightMode to Gold
+                        ThemeMode.DARK -> I.DarkMode to Violet
+                    }
+                ActionCell(mode.title, icon, tint, chosen = s.theme == mode) { s.applyTheme(mode) }
             }
         }
-        Text(
-            "乘车指南",
-            fontWeight = FontWeight.Bold,
-            fontSize = 17.sp,
-            modifier = Modifier.padding(vertical = 14.dp),
-        )
+        SectionTitle("乘车指南")
         Column(
             Modifier.fillMaxWidth().clip(Round).background(Tile).padding(17.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("先选出发站和时长，点「按时长找站」查看可达目的地。点车票上的车次可以换车。", fontSize = 14.sp)
             Text("专注时双击倒计时进入纯净模式，再双击即可返回。暂停期间停止计时，车票会记录晚点时间。", fontSize = 14.sp)
+            Text("在沿途探索中，点城市或地图站名可以在小红书搜当地旅行攻略。", fontSize = 14.sp)
             Text("只有完成的行程能积累时长、里程和城市印章。提前结束的行程可在票夹的「退票」中查看。", fontSize = 14.sp)
         }
         Text(

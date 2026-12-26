@@ -21,13 +21,7 @@ import java.time.*
 import kotlinx.coroutines.*
 
 @Composable
-fun Wallet(
-    s: Store,
-    stats: Progress,
-    depart: () -> Unit,
-    go: (String) -> Unit,
-    root: Boolean = true,
-) {
+fun Wallet(s: Store, stats: Progress, depart: () -> Unit) {
     var returned by rememberSaveable { mutableStateOf(false) }
     var noteId by rememberSaveable { mutableStateOf<Long?>(null) }
     val rows = if (returned) s.history.filter { it.cancelled } else stats.arrived
@@ -71,17 +65,8 @@ fun Wallet(
             dismissButton = { TextButton({ noteId = null }) { Text("取消") } },
         )
     }
-    Box(
-        Modifier.fillMaxSize()
-            .background(Paper)
-            .then(if (root) Modifier.statusBarsPadding() else Modifier),
-        contentAlignment = Alignment.TopCenter,
-    ) {
+    Box(Modifier.fillMaxSize().background(Paper), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 620.dp).fillMaxSize().padding(horizontal = 18.dp)) {
-            if (root) {
-                Spacer(Modifier.height(10.dp))
-                Header("旅行票夹", "MY TICKETS", go)
-            }
             Row(
                 Modifier.padding(vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -96,14 +81,14 @@ fun Wallet(
                         modifier = Modifier.verticalScroll(rememberScrollState()).padding(12.dp),
                     ) {
                         Box(
-                            Modifier.size(90.dp).background(Mint, CircleShape),
+                            Modifier.size(90.dp).background(SoftBlue, CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 I.ConfirmationNumber,
                                 null,
                                 Modifier.size(42.dp).rotate(-12f),
-                                tint = Pine,
+                                tint = Accent,
                             )
                         }
                         Spacer(Modifier.height(22.dp))
@@ -141,11 +126,11 @@ fun Wallet(
                             Column(Modifier.fillMaxWidth().clip(Round).background(Tile)) {
                                 Row(
                                     Modifier.fillMaxWidth()
-                                        .background(if (returned) Rule.copy(.6f) else Mint)
+                                        .background(if (returned) Rule.copy(.6f) else SoftBlue)
                                         .padding(16.dp, 11.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Icon(I.Train, null, Modifier.size(19.dp), tint = Pine)
+                                    Icon(I.Train, null, Modifier.size(19.dp), tint = Accent)
                                     Text(
                                         "  " +
                                             r.number.ifBlank { "历史旅程" } +
@@ -153,14 +138,14 @@ fun Wallet(
                                             t.purpose.title,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Pine,
+                                        color = Accent,
                                         modifier = Modifier.weight(1f),
                                     )
                                     Text(
                                         status,
                                         fontWeight = FontWeight.SemiBold,
                                         fontSize = 13.sp,
-                                        color = if (t.cancelled || t.delay > 0) Rust else Pine,
+                                        color = if (t.cancelled || t.delay > 0) AlertRed else Accent,
                                     )
                                 }
                                 Row(
@@ -173,7 +158,11 @@ fun Wallet(
                                         fontSize = 21.sp,
                                         fontWeight = FontWeight.Bold,
                                     )
-                                    Icon(Icons.AutoMirrored.Rounded.TrendingFlat, null, tint = Pine)
+                                    Icon(
+                                        Icons.AutoMirrored.Rounded.TrendingFlat,
+                                        null,
+                                        tint = Accent,
+                                    )
                                     Text(
                                         r.b.name,
                                         Modifier.weight(1f),

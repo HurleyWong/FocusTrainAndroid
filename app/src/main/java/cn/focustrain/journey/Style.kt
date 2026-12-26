@@ -9,7 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 
-val Pine
+val Accent
     @Composable get() = MaterialTheme.colorScheme.primary
 val Ink
     @Composable get() = MaterialTheme.colorScheme.onSurface
@@ -19,9 +19,9 @@ val Tile
     @Composable get() = MaterialTheme.colorScheme.surfaceContainerLowest
 val Muted
     @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
-val Mint
+val SoftBlue
     @Composable get() = MaterialTheme.colorScheme.primaryContainer
-val Rust
+val AlertRed
     @Composable get() = MaterialTheme.colorScheme.tertiary
 val Rule
     @Composable get() = MaterialTheme.colorScheme.outlineVariant
@@ -29,39 +29,41 @@ val LocalNight = staticCompositionLocalOf { false }
 
 private val DayColors =
     lightColorScheme(
-        primary = Color(0xFF096855),
+        primary = Color(0xFF147DC1),
+        surfaceTint = Color.Transparent,
         onPrimary = Color.White,
-        primaryContainer = Color(0xFFDBF0E6),
-        onPrimaryContainer = Color(0xFF0D5246),
-        onSurface = Color(0xFF163E36),
-        surface = Color(0xFFF6F7F1),
+        primaryContainer = Color(0xFFDCEFFF),
+        onPrimaryContainer = Color(0xFF145C98),
+        onSurface = Color(0xFF192735),
+        surface = Color(0xFFEFF2F5),
         surfaceContainerLowest = Color.White,
-        background = Color(0xFFF6F7F1),
-        onBackground = Color(0xFF163E36),
-        onSurfaceVariant = Color(0xFF597169),
-        outlineVariant = Color(0xFFDCE5DD),
-        tertiary = Color(0xFFAF4C26),
-        surfaceContainerHigh = Color(0xFFF8FAF5),
-        secondaryContainer = Color(0xFFDBF0E6),
-        onSecondaryContainer = Color(0xFF115746),
+        background = Color(0xFFEFF2F5),
+        onBackground = Color(0xFF192735),
+        onSurfaceVariant = Color(0xFF617181),
+        outlineVariant = Color(0xFFD9E0E7),
+        tertiary = Color(0xFFD74750),
+        surfaceContainerHigh = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFDCEFFF),
+        onSecondaryContainer = Color(0xFF1A628F),
     )
 private val NightColors =
     darkColorScheme(
-        primary = Color(0xFF8CE1C1),
-        onPrimary = Color(0xFF073C31),
-        primaryContainer = Color(0xFF204C42),
-        onPrimaryContainer = Color(0xFFB1F7DC),
-        onSurface = Color(0xFFE7F6EC),
-        surface = Color(0xFF0E1D1D),
-        surfaceContainerLowest = Color(0xFF192F2D),
-        background = Color(0xFF0E1D1D),
-        onBackground = Color(0xFFE7F6EC),
-        onSurfaceVariant = Color(0xFFA3BDB6),
-        outlineVariant = Color(0xFF324944),
-        tertiary = Color(0xFFFFAE83),
-        surfaceContainerHigh = Color(0xFF1F3835),
-        secondaryContainer = Color(0xFF25564A),
-        onSecondaryContainer = Color(0xFFAAEBD0),
+        primary = Color(0xFF65BBFA),
+        surfaceTint = Color.Transparent,
+        onPrimary = Color(0xFF07263D),
+        primaryContainer = Color(0xFF234666),
+        onPrimaryContainer = Color(0xFFB6E2FF),
+        onSurface = Color(0xFFF3F7FB),
+        surface = Color(0xFF111C27),
+        surfaceContainerLowest = Color(0xFF1D2C3B),
+        background = Color(0xFF111C27),
+        onBackground = Color(0xFFF3F7FB),
+        onSurfaceVariant = Color(0xFF97AABB),
+        outlineVariant = Color(0xFF324354),
+        tertiary = Color(0xFFFF868C),
+        surfaceContainerHigh = Color(0xFF203448),
+        secondaryContainer = Color(0xFF284966),
+        onSecondaryContainer = Color(0xFFC5E4FA),
     )
 
 @Composable

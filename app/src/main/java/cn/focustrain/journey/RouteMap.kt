@@ -61,17 +61,17 @@ fun routePlaces(s: Store, r: Route): List<Pair<Place, Double>> {
 private data class Basemap(val image: android.graphics.Bitmap, val projection: Projection)
 
 @Composable
-fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Unit = {}) {
+fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit = {}) {
     val night = LocalNight.current
-    val pine = Pine
-    val rust = Rust
+    val accent = Accent
+    val alertRed = AlertRed
     val ink = Ink
     val muted = Muted
     val labelColor = Tile
     val r = s.route
     val track = r.track
     if (track == null) {
-        Box(Modifier.fillMaxSize().background(Mint), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(SoftBlue), contentAlignment = Alignment.Center) {
             Text(
                 if (s.planning) "正在规划路线…"
                 else if (r.train == null) "暂无直达车次，请换站" else "铁路未连通，请换站或车次",
@@ -87,7 +87,17 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
             value = withContext(Dispatchers.Default) { Terrain.load(s) }
         }
     val nearby = routePlaces(s, r)
-    val labels = remember { s.stations.distinctBy { it.city } }
+    val cities = s.cities
+    val labels =
+        remember(cities, r.a, r.b, nearby) {
+            val present = nearby.mapNotNullTo(mutableSetOf()) { cities[it.first.name] }
+            cities[r.a.name]?.let { present += it }
+            cities[r.b.name]?.let { present += it }
+            s.stations.mapNotNull { st ->
+                val city = cities[st.name] ?: return@mapNotNull null
+                if (present.add(city)) st.point to city else null
+            }
+        }
     var sizePx by remember { mutableStateOf(IntSize.Zero) }
     var camera by remember(r, sizePx) { mutableStateOf(Camera()) }
     var follow by remember(r, sizePx) { mutableStateOf(false) }
@@ -100,7 +110,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                 max(.018, (track.maxLon - track.minLon) * cosLat),
             sizePx.height * (if (full) .61 else .40) / max(.018, track.maxLat - track.minLat),
         )
-    val origin = Offset(sizePx.width / 2f, sizePx.height * .51f)
+    val origin = Offset(sizePx.width / 2f, sizePx.height * if (full) .51f else .46f)
     val maxZoom = (65000.0 / fit.coerceAtLeast(1.0)).toFloat().coerceIn(2f, 128f)
     val unit = fit * camera.zoom
     val followPan =
@@ -208,8 +218,8 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                 }
             }
         }
-    val hitBoxes = remember(r) { mutableListOf<Pair<android.graphics.RectF, String>>() }
-    val onStation by rememberUpdatedState(explore)
+    val hitBoxes = remember(r) { mutableListOf<Pair<android.graphics.RectF, City>>() }
+    val onCity by rememberUpdatedState(explore)
     val gestures =
         if (full)
             Modifier.pointerInput(r, viewport) {
@@ -221,12 +231,12 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                     detectTapGestures { point ->
                         hitBoxes
                             .firstOrNull { it.first.contains(point.x, point.y) }
-                            ?.let { onStation(it.second) }
+                            ?.let { onCity(it.second) }
                     }
                 }
         else Modifier
     val marker = pos(vehicle)
-    val water = if (night) Color(0xFF122D38) else Color(0xFFB9DEE0)
+    val water = if (night) Color(0xFF122537) else Color(0xFFB8DDF6)
     Box(
         Modifier.fillMaxSize()
             .background(water)
@@ -276,14 +286,14 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
             val stroke = Stroke(4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
             drawPath(
                 shape,
-                if (night) Color(0xFF102622) else Color.White,
+                if (night) Color(0xFF102235) else Color.White,
                 style = Stroke(8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
-            drawPath(shape, if (night) Color(0xff629f95) else Color(0xff71a89b), style = stroke)
-            drawPath(completed, pine, style = stroke)
+            drawPath(shape, if (night) Color(0xff719CBE) else Color(0xff73b1e6), style = stroke)
+            drawPath(completed, accent, style = stroke)
             val used = mutableListOf<android.graphics.RectF>()
-            val paddingTop = if (full) 0f else 55.dp.toPx()
-            val paddingBottom = if (full) 0f else 32.dp.toPx()
+            val paddingTop = if (full) 0f else 1.dp.toPx()
+            val paddingBottom = if (full) 0f else 14.dp.toPx()
             fun nearLine(x: Float, y: Float, margin: Float): Boolean {
                 for (i in 1..line.lastIndex) {
                     val a = line[i - 1]
@@ -309,7 +319,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                 name: String,
                 primary: Boolean,
                 below: Boolean = false,
-                station: Boolean = true,
+                city: City? = cities[name],
             ) {
                 if (p.x !in 0f..width || p.y !in 0f..height) return
                 paint.textSize = if (primary) 14.dp.toPx() else 11.dp.toPx()
@@ -322,7 +332,20 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                 if (primary && height > paddingTop + paddingBottom + 28.dp.toPx()) {
                     val top = paddingTop + 14.dp.toPx()
                     val bottom = height - paddingBottom - 14.dp.toPx()
-                    if (y !in top..bottom) y = 2 * p.y - y
+                    if (y !in top..bottom) {
+                        // On short maps use the open side of the point rather than covering the
+                        // line.
+                        val gap = 21.dp.toPx()
+                        val right = p.x + w + gap
+                        val left = p.x - w - gap
+                        val side = if (p.x > width / 2) listOf(right, left) else listOf(left, right)
+                        val candidate =
+                            side.firstOrNull { it in w..width - w && !nearLine(it, p.y, w) }
+                        if (candidate != null) {
+                            x = candidate
+                            y = p.y
+                        } else y = 2 * p.y - y
+                    }
                     y = y.coerceIn(top, bottom)
                 }
                 if (!primary) {
@@ -357,8 +380,8 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                 val box = android.graphics.RectF(x - w, y - 13.dp.toPx(), x + w, y + 13.dp.toPx())
                 if (!primary && used.any { android.graphics.RectF.intersects(box, it) }) return
                 used += box
-                if (full && station) {
-                    hitBoxes.add(box to name)
+                if (full && city != null) {
+                    hitBoxes.add(box to city)
                     val touch = 12.dp.toPx()
                     hitBoxes.add(
                         android.graphics.RectF(
@@ -366,7 +389,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                             p.y - touch,
                             p.x + touch,
                             p.y + touch,
-                        ) to name
+                        ) to city
                     )
                 }
                 drawIntoCanvas {
@@ -383,19 +406,13 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
             drawName(start, r.a.name, true, start.y > end.y)
             drawName(end, r.b.name, true, start.y <= end.y)
             nearby.forEach { (p, _) -> drawName(pos(p), p.name, false) }
-            labels.forEach { st ->
-                if (
-                    st.city != r.a.city &&
-                        st.city != r.b.city &&
-                        nearby.none { it.first.name == st.city.removeSuffix("市") } &&
-                        st.point.distance(a) > r.km * .1 &&
-                        st.point.distance(b) > r.km * .1
-                )
-                    drawName(pos(st.point), st.city.removeSuffix("市"), false, station = false)
+            labels.forEach { (point, city) ->
+                if (point.distance(a) > r.km * .1 && point.distance(b) > r.km * .1)
+                    drawName(pos(point), city.name, false, city = city)
             }
             listOf(start, end).forEach {
                 drawCircle(Color.White, 9.dp.toPx(), it)
-                drawCircle(if (it == start) pine else rust, 6.dp.toPx(), it)
+                drawCircle(if (it == start) accent else alertRed, 6.dp.toPx(), it)
             }
         }
         if (s.active != null) {
@@ -406,7 +423,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (String) -> Uni
                     }
                     .size(34.dp)
                     .clip(CircleShape)
-                    .background(Pine)
+                    .background(Accent)
                     .border(2.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
@@ -465,7 +482,7 @@ private fun rasterize(
             android.graphics.Bitmap.Config.ARGB_8888,
         )
     val nc = android.graphics.Canvas(bitmap)
-    val water = if (night) 0xFF122D38.toInt() else 0xFFB9DEE0.toInt()
+    val water = if (night) 0xFF122537.toInt() else 0xFFB8DDF6.toInt()
     nc.drawColor(water)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     val m = Matrix()
@@ -477,7 +494,7 @@ private fun rasterize(
     nc.concat(m)
     terrain.forEachIndexed { i, path ->
         paint.style = if (i == 2) Paint.Style.STROKE else Paint.Style.FILL
-        paint.color = if (i != 0) water else if (night) 0xFF233F39.toInt() else 0xffe4edda.toInt()
+        paint.color = if (i != 0) water else if (night) 0xFF273C50.toInt() else 0xffe8efdf.toInt()
         paint.strokeWidth = ((1.6f * densityPx) / unit.coerceAtLeast(.001)).toFloat()
         nc.drawPath(path, paint)
     }

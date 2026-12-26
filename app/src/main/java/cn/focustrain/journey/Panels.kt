@@ -1,7 +1,6 @@
 package cn.focustrain.journey
 
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
@@ -9,8 +8,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -24,6 +21,7 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import androidx.core.net.toUri
 import java.time.*
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +48,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                     s.cancelTrip()
                     close()
                 }) {
-                    Text("确认结束", color = Rust)
+                    Text("确认结束", color = AlertRed)
                 }
             },
             dismissButton = { TextButton(close) { Text("返回旅程") } },
@@ -62,7 +60,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
             "a" -> "选择出发站"
             "b" -> "选择到达站"
             "history" -> "旅行票夹"
-            "settings" -> "偏好设置"
+
             "discover" -> "按时长找站"
             "purpose" -> "专注类型"
             "time" -> "专注时长"
@@ -70,40 +68,56 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
             "vehicle" -> "选择列车"
             else -> "环境音"
         }
+    if (page == "purpose" || page == "sound") {
+        SlideSheet(title, close) {
+            val sound = page == "sound"
+            Text(
+                if (sound) "旅途中持续播放，暂停或到站时停止。" else "完成旅程后，可在足迹中查看各类专注用时。",
+                color = Muted,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+            )
+            if (sound)
+                Sound.entries.forEach { a ->
+                    val tint =
+                        when (a) {
+                            Sound.RAIL -> Blue
+                            Sound.RAIN -> Violet
+                            Sound.SURF -> Teal
+                            Sound.MUTE -> Muted
+                        }
+                    ActionCell(a.title, soundIcon(a), tint, chosen = s.sound == a) {
+                        s.choose(a)
+                        close()
+                    }
+                }
+            else
+                Purpose.entries.forEach { p ->
+                    val tint =
+                        when (p) {
+                            Purpose.FREE -> Gold
+                            Purpose.STUDY -> Blue
+                            Purpose.READ -> Teal
+                            Purpose.WORK -> Violet
+                            Purpose.CREATE -> Coral
+                            Purpose.REST -> Teal
+                        }
+                    ActionCell(p.title, purposeIcon(p), tint, chosen = s.purpose == p) {
+                        s.choosePurpose(p)
+                        close()
+                    }
+                }
+        }
+        return
+    }
     Surface(Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().safeDrawingPadding().imePadding(),
+            Modifier.fillMaxSize().navigationBarsPadding().imePadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(close) { Icon(I.ArrowBackIosNew, "返回", Modifier.size(21.dp)) }
-                Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            }
+            Toolbar(title, back = close)
             when (page) {
-                "settings" -> Preferences(s)
                 "discover" -> Discover(s, close)
-                "purpose" ->
-                    Column(
-                        Modifier.widthIn(max = 600.dp)
-                            .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(18.dp)
-                    ) {
-                        Text(
-                            "选择这次旅程的专注类型，到站后可以在足迹中查看用时。",
-                            color = Muted,
-                            modifier = Modifier.padding(bottom = 16.dp),
-                        )
-                        Purpose.entries.forEach { p ->
-                            Line(p.title, "", purposeIcon(p), s.purpose == p) {
-                                s.choosePurpose(p)
-                                close()
-                            }
-                        }
-                    }
                 "a",
                 "b" -> {
                     var query by rememberSaveable { mutableStateOf("") }
@@ -128,19 +142,9 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                                     }
                                 }
                         }
-                    OutlinedTextField(
-                        query,
-                        { query = it },
-                        Modifier.fillMaxWidth().padding(horizontal = 18.dp),
-                        singleLine = true,
-                        shape = Round,
-                        placeholder = { Text("城市、省份、站名、拼音或车站代码") },
-                        leadingIcon = { Icon(I.Search, null) },
-                        trailingIcon = {
-                            if (query.isNotEmpty())
-                                IconButton({ query = "" }) { Icon(I.Close, "清空") }
-                        },
-                    )
+                    Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+                        SearchBox(query, "城市、省份、站名、拼音或车站代码") { query = it }
+                    }
                     val list = rememberLazyListState()
                     LaunchedEffect(query) { list.scrollToItem(0) }
                     LazyColumn(
@@ -174,7 +178,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                                                 st.spelling.substringBefore(" ") +
                                                 (if (st.name in connections) "  ·  直达" else ""),
                                         I.Place,
-                                        false,
+                                        st.name == (if (page == "a") r.a.name else r.b.name),
                                     ) {
                                         if (same)
                                             Toast.makeText(context, "请选不同位置的车站", Toast.LENGTH_SHORT)
@@ -200,7 +204,12 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                             }
                         }
                     Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                        Text(r.label, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                        Text(
+                            r.label,
+                            modifier = Modifier.padding(top = 14.dp),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 19.sp,
+                        )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 if (s.planning) "查询中…"
@@ -211,19 +220,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                             )
                             TextButton({ context.checkTrain(r) }) { Text("查 12306 ↗") }
                         }
-                        OutlinedTextField(
-                            query,
-                            { query = it },
-                            Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            shape = Round,
-                            placeholder = { Text("输入车次或类型，如 G7541、城际") },
-                            leadingIcon = { Icon(I.Search, null) },
-                            trailingIcon = {
-                                if (query.isNotEmpty())
-                                    IconButton({ query = "" }) { Icon(I.Close, "清空") }
-                            },
-                        )
+                        SearchBox(query, "输入车次或类型，如 G7541、城际") { query = it }
                         Text(
                             "实际开行以 12306 为准。固定专注时长不受班次影响。",
                             fontSize = 12.sp,
@@ -264,13 +261,13 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                     }
                 }
                 "map" -> {
-                    var station by rememberSaveable { mutableStateOf<String?>(null) }
-                    val explore: (String) -> Unit = { name ->
-                        if (!context.openStation(name)) station = name
+                    var selectedCity by rememberSaveable { mutableStateOf<String?>(null) }
+                    val explore: (City) -> Unit = { city ->
+                        if (!context.openCity(city)) selectedCity = city.name
                     }
-                    station?.let { StationLinks(it) { station = null } }
+                    selectedCity?.let { CityLinks(City(it)) { selectedCity = null } }
                     val nearby = routePlaces(s, r)
-                    Box(Modifier.fillMaxWidth().weight(1.25f)) {
+                    Box(Modifier.fillMaxWidth().weight(1.03f)) {
                         RouteMap(s, progress, true, explore)
                     }
                     Text(
@@ -283,7 +280,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                                         context.startActivity(
                                             Intent(
                                                 Intent.ACTION_VIEW,
-                                                Uri.parse("https://www.openstreetmap.org/copyright"),
+                                                "https://www.openstreetmap.org/copyright".toUri(),
                                             )
                                         )
                                     }
@@ -307,51 +304,53 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                                 modifier = Modifier.padding(vertical = 10.dp),
                             )
                         }
-                        if (r.train?.stops?.isNotEmpty() == true) {
-                            item {
-                                Row(
-                                    Modifier.fillMaxWidth()
-                                        .horizontalScroll(rememberScrollState())
-                                        .padding(bottom = 8.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text("经停", color = Muted, fontSize = 13.sp)
-                                    r.train.stops.forEach { name ->
-                                        SuggestionChip(
-                                            onClick = { explore(name) },
-                                            label = { Text(name) },
-                                        )
+                        if (r.track != null) {
+                            val calls =
+                                s.cities.groups(
+                                    listOf(r.a.name) + r.train?.stops.orEmpty() + r.b.name
+                                )
+                            val passing =
+                                s.cities.groups(nearby.map { it.first.name }).filterKeys {
+                                    it !in calls
+                                }
+                            item { SectionTitle("沿途城市 · 小红书") }
+                            itemsIndexed(
+                                calls.entries.toList(),
+                                key = { _, entry -> entry.key.name },
+                            ) { index, (city, names) ->
+                                val role =
+                                    when {
+                                        r.a.name in names && r.b.name in names -> "起终点"
+                                        r.a.name in names -> "出发"
+                                        r.b.name in names -> "到达"
+                                        else -> "经停"
+                                    }
+                                CityCell(city, role, names, index == 0, index == calls.size - 1) {
+                                    explore(city)
+                                }
+                            }
+                            if (passing.isNotEmpty()) {
+                                item { SectionTitle("线路附近") }
+                                itemsIndexed(
+                                    passing.entries.toList(),
+                                    key = { _, entry -> entry.key.name },
+                                ) { index, (city, names) ->
+                                    CityCell(
+                                        city,
+                                        "附近",
+                                        names,
+                                        index == 0,
+                                        index == passing.size - 1,
+                                    ) {
+                                        explore(city)
                                     }
                                 }
                             }
                         }
-                        if (r.track != null)
-                            items(listOf(r.a.point to 0.0) + nearby + (r.b.point to 1.0)) { (p, f)
-                                ->
-                                val status =
-                                    when {
-                                        f == 0.0 -> "出发"
-                                        progress >= f -> "已途经"
-                                        f == 1.0 -> "终点"
-                                        p.name in r.train?.stops.orEmpty() -> "经停"
-                                        else -> "沿线附近"
-                                    }
-                                Line(
-                                    p.name,
-                                    "$status  ·  %.1f km".format(f * r.km),
-                                    if (f <= progress) I.CheckCircle else I.Place,
-                                    false,
-                                    Icons.AutoMirrored.Rounded.OpenInNew,
-                                ) {
-                                    explore(p.name)
-                                }
-                            }
                     }
                 }
-                "history" ->
-                    Wallet(s, Progress(s.history, LocalDate.now(), s.goals), close, go, false)
-                else ->
+                "history" -> Wallet(s, Progress(s.history, LocalDate.now(), s.goals), close)
+                "time" ->
                     Column(
                         Modifier.widthIn(max = 600.dp)
                             .fillMaxWidth()
@@ -359,51 +358,40 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                             .padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        if (page == "sound") {
-                            Text("出发时自动播放，暂停或到站时停止。", color = Muted)
-                            Sound.entries.forEach { a ->
-                                Line(a.title, "", soundIcon(a), s.sound == a) {
-                                    s.choose(a)
-                                    close()
-                                }
-                            }
-                        } else {
-                            var text by rememberSaveable {
-                                mutableStateOf(if (s.minutes == 0) "" else s.minutes.toString())
-                            }
-                            val value = text.toIntOrNull() ?: 0
-                            OutlinedTextField(
-                                text,
-                                { if (it.length <= 3 && it.all(Char::isDigit)) text = it },
-                                Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                keyboardOptions =
-                                    KeyboardOptions(keyboardType = KeyboardType.Number),
-                                label = { Text("自定义时长（1–720 分钟）") },
-                                shape = Round,
-                            )
-                            Primary("使用此时长", I.Schedule, enabled = value in 1..720) {
-                                s.configure(m = value)
-                                close()
-                            }
-                            HorizontalDivider(Modifier.padding(vertical = 16.dp))
-                            Line(
-                                "按车次用时",
-                                if (r.train == null) "暂无直达车次"
-                                else
-                                    r.number +
-                                        "  ·  " +
-                                        r.train.times +
-                                        "  ·  " +
-                                        span(r.trainDuration),
-                                I.Speed,
-                                s.minutes == 0,
-                            ) {
-                                s.configure(m = 0)
-                                close()
-                            }
-                            Text("从现在开始倒计时，时长取所选区间的计划运行时间。", fontSize = 14.sp, color = Muted)
+                        var text by rememberSaveable {
+                            mutableStateOf(if (s.minutes == 0) "" else s.minutes.toString())
                         }
+                        val value = text.toIntOrNull() ?: 0
+                        OutlinedTextField(
+                            text,
+                            { if (it.length <= 3 && it.all(Char::isDigit)) text = it },
+                            Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            label = { Text("自定义时长（1–720 分钟）") },
+                            shape = Round,
+                        )
+                        Primary("使用此时长", I.Schedule, enabled = value in 1..720) {
+                            s.configure(m = value)
+                            close()
+                        }
+                        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+                        Line(
+                            "按车次用时",
+                            if (r.train == null) "暂无直达车次"
+                            else
+                                r.number +
+                                    "  ·  " +
+                                    r.train.times +
+                                    "  ·  " +
+                                    span(r.trainDuration),
+                            I.Speed,
+                            s.minutes == 0,
+                        ) {
+                            s.configure(m = 0)
+                            close()
+                        }
+                        Text("从现在开始倒计时，时长取所选区间的计划运行时间。", fontSize = 14.sp, color = Muted)
                     }
             }
         }
@@ -423,16 +411,27 @@ fun Line(
         Modifier.fillMaxWidth()
             .padding(bottom = 4.dp)
             .clip(RoundedCornerShape(15.dp))
-            .background(if (chosen) Mint else Tile)
+            .background(Tile)
             .clickable(onClick = tap)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.size(22.dp), tint = Pine)
+        Box(
+            Modifier.size(40.dp).background(if (chosen) Accent else SoftBlue, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                icon,
+                null,
+                Modifier.size(23.dp),
+                tint = if (chosen) MaterialTheme.colorScheme.onPrimary else Accent,
+            )
+        }
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             Text(label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             if (desc.isNotEmpty()) Text(desc, fontSize = 13.sp, color = Muted)
         }
-        Icon(if (chosen) I.Check else arrow, null, Modifier.size(20.dp), tint = Pine)
+        if (chosen) Icon(I.CheckCircle, "已选择", Modifier.size(22.dp), tint = Accent)
+        else Icon(arrow, null, Modifier.size(20.dp), tint = Muted)
     }
 }

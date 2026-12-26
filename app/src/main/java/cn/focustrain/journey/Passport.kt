@@ -23,26 +23,6 @@ import kotlin.math.*
 import kotlinx.coroutines.*
 
 @Composable
-internal fun Header(title: String, sub: String, go: (String) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.Black, fontSize = 28.sp, letterSpacing = 1.sp)
-            Text(
-                sub,
-                color = Pine,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 2.sp,
-            )
-        }
-        RoundButton("偏好设置", I.Tune) { go("settings") }
-    }
-}
-
-@Composable
 private fun PaperCard(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().clip(Round).background(Tile).padding(18.dp), content = content)
 }
@@ -59,14 +39,14 @@ private fun Headline(title: String, tail: String = "") {
 private fun Metric(value: String, unit: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-        Text(unit, color = Color(0xffc1e4d8), fontSize = 12.sp)
+        Text(unit, color = Color(0xffd8ecff), fontSize = 12.sp)
     }
 }
 
 @Composable
 private fun Daily(stats: Progress, edit: () -> Unit) {
-    val green = Color(0xFF0D594D)
-    Box(Modifier.fillMaxWidth().clip(Round).background(green).clickable(onClick = edit)) {
+    val azure = Color(0xFF165FA2)
+    Box(Modifier.fillMaxWidth().clip(Round).background(azure).clickable(onClick = edit)) {
         Image(
             painterResource(R.drawable.lake),
             null,
@@ -78,7 +58,7 @@ private fun Daily(stats: Progress, edit: () -> Unit) {
             Modifier.matchParentSize()
                 .background(
                     Brush.linearGradient(
-                        listOf(Color(0xee0b5147), Color(0xaa074337), Color(0xe40b423c))
+                        listOf(Color(0xf01779c6), Color(0xca166ab8), Color(0xee185497))
                     )
                 )
         )
@@ -86,12 +66,12 @@ private fun Daily(stats: Progress, edit: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("今日专注", color = Color(0xffd3eee5), fontSize = 14.sp)
+                        Text("今日专注", color = Color(0xffe1f1ff), fontSize = 14.sp)
                         Icon(
                             I.Edit,
                             "调整目标",
                             Modifier.padding(start = 6.dp).size(14.dp),
-                            tint = Color(0xffd3eee5),
+                            tint = Color(0xffe1f1ff),
                         )
                     }
                     Row(verticalAlignment = Alignment.Bottom) {
@@ -103,7 +83,7 @@ private fun Daily(stats: Progress, edit: () -> Unit) {
                         )
                         Text(
                             "  /  ${stats.goal} 分钟",
-                            color = Color(0xffe1f6e8),
+                            color = Color(0xffe5f3ff),
                             fontSize = 15.sp,
                             modifier = Modifier.padding(bottom = 8.dp),
                         )
@@ -129,7 +109,7 @@ private fun Daily(stats: Progress, edit: () -> Unit) {
                             color = Color.White,
                             fontSize = 18.sp,
                         )
-                        Text("连续打卡", fontSize = 11.sp, color = Color(0xffd3eee5))
+                        Text("连续打卡", fontSize = 11.sp, color = Color(0xffe1f1ff))
                     }
                 }
             }
@@ -162,7 +142,7 @@ private fun Trend(stats: Progress) {
                         .padding(vertical = 5.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text("$mins", fontSize = 12.sp, color = if (active) Pine else Muted)
+                    Text("$mins", fontSize = 12.sp, color = if (active) Accent else Muted)
                     Box(
                         Modifier.padding(vertical = 6.dp)
                             .width(16.dp)
@@ -175,7 +155,7 @@ private fun Trend(stats: Progress) {
                             Modifier.fillMaxWidth()
                                 .fillMaxHeight(mins.toFloat() / peak)
                                 .clip(CircleShape)
-                                .background(if (stats.met(date)) Pine else Color(0xFF75B6A3))
+                                .background(if (stats.met(date)) Accent else Color(0xFF79BBEC))
                         )
                     }
                     Text(
@@ -183,7 +163,7 @@ private fun Trend(stats: Progress) {
                         color = if (active) MaterialTheme.colorScheme.onPrimary else Muted,
                         modifier =
                             Modifier.background(
-                                    if (active) Pine else Color.Transparent,
+                                    if (active) Accent else Color.Transparent,
                                     CircleShape,
                                 )
                                 .padding(5.dp),
@@ -203,7 +183,7 @@ private fun Trend(stats: Progress) {
 }
 
 @Composable
-fun Insights(s: Store, stats: Progress, go: (String) -> Unit) {
+fun Insights(s: Store, stats: Progress) {
     var edit by rememberSaveable { mutableStateOf(false) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     if (edit) GoalDialog(s) { edit = false }
@@ -229,16 +209,12 @@ fun Insights(s: Store, stats: Progress, go: (String) -> Unit) {
             )
         }
     }
-    Box(
-        Modifier.fillMaxSize().background(Paper).statusBarsPadding(),
-        contentAlignment = Alignment.TopCenter,
-    ) {
+    Box(Modifier.fillMaxSize().background(Paper), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = 630.dp).fillMaxSize(),
             contentPadding = PaddingValues(18.dp, 10.dp, 18.dp, 30.dp),
             verticalArrangement = Arrangement.spacedBy(15.dp),
         ) {
-            item { Header("旅行足迹", "TRAVEL LOG", go) }
             item { Daily(stats) { edit = true } }
             item { Trend(stats) }
             item {
@@ -251,7 +227,7 @@ fun Insights(s: Store, stats: Progress, go: (String) -> Unit) {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(13.dp)) {
                             items(stats.cities.keys.toList()) { city ->
                                 val first = stats.cities.getValue(city).minBy { it.start }
-                                val color = if (city.hashCode() % 2 == 0) Rust else Pine
+                                val color = if (city.hashCode() % 2 == 0) AlertRed else Accent
                                 Box(
                                     Modifier.size(94.dp)
                                         .clip(CircleShape)
@@ -314,9 +290,9 @@ fun Insights(s: Store, stats: Progress, go: (String) -> Unit) {
                                     .fillMaxWidth()
                                     .height(6.dp)
                                     .clip(CircleShape),
-                            trackColor = Mint,
+                            trackColor = SoftBlue,
                         )
-                    } else Text("已点亮全部里程成就", color = Pine)
+                    } else Text("已点亮全部里程成就", color = Accent)
                     Row(
                         Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(15.dp),
@@ -329,13 +305,13 @@ fun Insights(s: Store, stats: Progress, go: (String) -> Unit) {
                             ) {
                                 Box(
                                     Modifier.size(48.dp)
-                                        .background(if (earned) Mint else Paper, CircleShape),
+                                        .background(if (earned) SoftBlue else Paper, CircleShape),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
                                         if (earned) I.EmojiEvents else I.Lock,
                                         null,
-                                        tint = if (earned) Pine else Muted,
+                                        tint = if (earned) Accent else Muted,
                                         modifier = Modifier.size(23.dp),
                                     )
                                 }
@@ -362,7 +338,7 @@ fun Insights(s: Store, stats: Progress, go: (String) -> Unit) {
                                 Icon(
                                     purposeIcon(kind),
                                     null,
-                                    tint = Pine,
+                                    tint = Accent,
                                     modifier = Modifier.size(19.dp),
                                 )
                                 Text("  " + kind.title, fontSize = 14.sp)
@@ -373,7 +349,7 @@ fun Insights(s: Store, stats: Progress, go: (String) -> Unit) {
                                             .padding(horizontal = 12.dp)
                                             .height(6.dp)
                                             .clip(CircleShape),
-                                    trackColor = Mint,
+                                    trackColor = SoftBlue,
                                 )
                                 Text(span(duration), fontSize = 13.sp, color = Muted)
                             }

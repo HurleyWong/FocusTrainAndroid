@@ -2,9 +2,9 @@
 
 把一次专注变成一趟火车旅行。选好车次，戴上耳机，列车就会随着倒计时沿地图前进。到站后，你会得到一张记录这次专注的纪念车票。
 
-**[下载 v0.0.4 预览版 APK](https://github.com/HurleyWong/FocusTrainAndroid/releases/download/v0.0.4/FocusTrain-0.0.4-preview.apk)** · [版本记录](https://github.com/HurleyWong/FocusTrainAndroid/releases) · [从源码构建](#从源码构建)
+**[下载 v0.0.5 预览版 APK](https://github.com/HurleyWong/FocusTrainAndroid/releases/download/v0.0.5/FocusTrain-0.0.5-preview.apk)** · [版本记录](https://github.com/HurleyWong/FocusTrainAndroid/releases) · [从源码构建](#从源码构建)
 
-适用于 Android 10 及以上设备。安装包约 25 MiB，使用测试证书签名。核心计时、地图与车次查询可离线使用。
+适用于 Android 10 及以上设备。安装包约 23.1 MiB，使用测试证书签名。核心计时、地图与车次查询可离线使用。
 
 | 规划旅程 | 按时长找站 | 旅行足迹 |
 |:---:|:---:|:---:|
@@ -21,10 +21,20 @@
 |:---:|:---:|:---:|
 | ![列车位置与进度](screenshots/journey.png) | ![纯净计时](screenshots/minimal.png) | ![深色主题](screenshots/dark.png) |
 
-## v0.0.4 的新功能
+## v0.0.5 更新
+
+- **界面**　参考 [Telegram Android 的新版导航](https://telegram.org/blog/crafting-android-design-and-more)，将出发、足迹、票夹和设置放在底部。首页右上角可搜索到达站和切换日夜模式，点今日进度可直接查看足迹。
+- **连续环境音**　铁轨声、细雨声、海浪声由设备实时合成。三种声音共用一条音轨，切换时用约 650 毫秒交叉淡化。暂停、静音、结束和到站时停止播放。
+- **城市探索**　打开「沿途探索」后，点城市列表或地图标注，按所在城市搜索小红书旅行笔记。例如，点桐乡站会搜索「嘉兴 旅行」，点临平南站会搜索「杭州 旅行」。
+
+| 切换环境音 | 沿途城市 | 城市链接 |
+|:---:|:---:|:---:|
+| ![环境音选择](screenshots/sound.png) | ![沿途城市](screenshots/explore.png) | ![小红书网页和复制链接](screenshots/link.png) |
+
+## 专注与旅行记录
 
 - **按时长找站**　在离线时刻表中查找铁路图可连通的直达站。每站优先推荐不超时、最接近专注时长的车次。如果都超时，会单独提示较短的备选车次。选站后仍按设定时长专注。
-- **每日目标**　在「足迹」点今日专注卡，或点首页右上角的偏好设置。默认目标为 30 分钟，可改为 1 至 720 分钟，从当日起生效。完成的行程按本地到站日计入。今天尚未达标时保留截至昨天的连续天数，整天未达标才中断。
+- **每日目标**　在「足迹」点今日专注卡，或点「设置」中的「每日目标」。默认目标为 30 分钟，可改为 1 至 720 分钟，从当日起生效。完成的行程按本地到站日计入。今天尚未达标时保留截至昨天的连续天数，整天未达标才中断。
 - **旅行足迹**　查看近七天趋势，点柱形图查看对应日期的进度。收集首次抵达各城市的印章，点印章回看相关车次。另有 7 个里程成就、各类专注用时及最长和最短行程。
 - **旅行票夹**　按准时到站、晚点抵达和退票记录行程。暂停会记录晚点时间。提前结束只保留在「退票」中，不累计专注时间、里程与印章。每张票可写 200 字以内的本地随记。
 - **外观与操作**　支持浅色、深色和跟随系统，地图配色同步切换。小屏幕上也可直接操作底部的开始、暂停与结束按钮。
@@ -35,32 +45,32 @@
 
 - **选站与选车**　支持按站名、城市、省份、拼音、简拼和电报码检索。列表只显示按顺序停靠两站的直达列车，可按车次号或类型筛选。没有匹配班次或铁路轨迹不连通时，请更换车站。
 - **专注时长**　可选 5、25、45、60 分钟，自定义 1 到 720 分钟，或使用车次区间用时。选择固定时长后，换车不会改变倒计时。
-- **经停站和附近车站**　地图下方单独列出时刻表中的经停站。沿线附近的车站可能只会经过。点击站名可调起小红书，无法启动时可打开网页、搜索周边或复制链接。
+- **城市与车站**　先按行程顺序列出出发、经停和到达城市，同城车站合并显示。线路附近的城市另列，列车未必停靠。无法启动小红书时，可打开网页版、搜索城市攻略或复制链接。网页版可能要求登录。
 - **桌面与通知**　在启动器的小组件列表中添加「专注列车」，即可查看当前行程和剩余时间。允许通知后可以接收到站提醒。
 
 | 车次选择 | 夜间探索 | 旅行票夹 |
 |:---:|:---:|:---:|
 | ![车次与经停](screenshots/transport.png) | ![夜间铁路地图](screenshots/nightmap.png) | ![车票和随记入口](screenshots/tickets.png) |
 
-[浅色地图](screenshots/explore.png) · [车站链接选项](screenshots/link.png)
+[偏好设置](screenshots/settings.png) · [选择车站](screenshots/search.png)
 
 ### 时刻表与地图精度
 
-v0.0.4 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12-23 始发日期筛选，车次号、列车标识、始发站、终到站及站数已与 12306 公开查询结果核对。中间停站和时间来自 [Chinese Railway GTFS](https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261222-084124)。收录范围有限，实际开行和余票请通过应用内「查 12306」或 [铁路 12306](https://kyfw.12306.cn/otn/leftTicket/init) 确认。
+v0.0.5 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12-23 始发日期筛选，车次号、列车标识、始发站、终到站及站数已与 12306 公开查询结果核对。中间停站和时间来自 [Chinese Railway GTFS](https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261222-084124)。收录范围有限，实际开行和余票请通过应用内「查 12306」或 [铁路 12306](https://kyfw.12306.cn/otn/leftTicket/init) 确认。
 
 应用沿 OpenStreetMap 铁路网在可定位的经停站间分段寻路，无法分段时尝试在起终站间直接寻路。列车位置由专注进度和轨迹长度推算，可能与实际运营线路及里程有差异。应用不提供实时列车定位、出行导航或购票服务。
 
 ## 安装与校验
 
-从上方下载 APK，在 Android 上打开并按系统提示安装。使用同一测试签名的 v0.0.3 可直接覆盖升级。自行编译的 APK 可能使用不同签名，卸载应用会清除本地记录。
+从上方下载 APK，在 Android 上打开并按系统提示安装。使用同一测试签名的 v0.0.4 可直接覆盖升级。自行编译的 APK 可能使用不同签名，卸载应用会清除本地记录。
 
 可在 macOS 上运行以下命令核对下载文件，Linux 可使用 `sha256sum`。
 
 ```sh
-shasum -a 256 FocusTrain-0.0.4-preview.apk
+shasum -a 256 FocusTrain-0.0.5-preview.apk
 ```
 
-v0.0.4 的 SHA-256 校验值为 `e082d678d221894dc8cf535b5d52427c754b860e259ce46a338c0c6e8be1b3b6`。
+v0.0.5 的 SHA-256 校验值为 `c155991a55d7a5b34a5b231c746949bbad7ca56aa0940c9d4c8aead963f80b8b`。
 
 ## 从源码构建
 
@@ -77,23 +87,24 @@ adb install -r app/build/outputs/apk/preview/app-preview.apk
 
 - **调试**　运行 `./gradlew assembleDebug`。预览版启用 R8 和资源压缩，使用构建机器上的调试证书。正式发布前请配置独立的发布签名。
 - **版本**　[version.properties](version.properties) 是版本号的唯一来源。非重大更新先单独运行 `./gradlew bumpPatch`，再重新构建。日常构建不会改变版本号。
-- **测试**　v0.0.4 通过 22 项 JVM 测试，覆盖车站筛选、推荐、跨夜时刻、全表时序、铁路轨迹、地图缩放、计时、目标和连续打卡。Android 16 Pixel 7 模拟器上已验证覆盖升级、暂停恢复、推荐选站、纯净模式、日夜主题、打卡和退票。小红书客户端及实体机表现尚未验证。
+- **测试**　v0.0.5 通过 28 项 JVM 测试，覆盖车站筛选、推荐、跨夜时刻、全表时序、铁路轨迹、地图缩放、计时、目标、连续打卡、城市映射及音频连续性。Android 16 Pixel 7 模拟器上已验证从 0.0.4 升级、暂停恢复、环境音切换、纯净模式、日夜主题及城市链接面板。小红书客户端及实体机表现尚未验证。
 
 ## 隐私与运行限制
 
-行程、随记、目标与偏好保存在本机。应用不申请定位、相机或网络权限。主动打开外部链接时，浏览器或目标应用会收到对应的站名、查询关键词或起终站信息。
+行程、随记、目标与偏好保存在本机。应用不申请定位、相机或网络权限。主动打开外部链接时，浏览器或目标应用会收到城市搜索关键词或 12306 起终站信息。
 
-计时依赖设备时间，修改系统时间可能影响倒计时。播放环境音时使用媒体前台服务。静音时使用非精确闹钟，后台省电策略可能延后提醒。设备重启或应用被强制停止后，请重新打开应用恢复计时调度。
+计时依赖设备时间，修改系统时间可能影响倒计时。播放环境音时使用媒体前台服务和限定时长的唤醒锁，锁屏仍可播放。系统或耳机切换音频输出时可能打断声音。静音时使用非精确闹钟，后台省电策略可能延后提醒。设备重启或应用被强制停止后，请重新打开应用恢复计时调度。
 
 ## 工程导航
 
 | 目录 | 内容 |
 |---|---|
 | [应用源码](app/src/main/java/cn/focustrain/journey) | Compose 界面、旅程状态、音频、地图和小组件 |
-| [单元测试](app/src/test/java/cn/focustrain/journey) | 时刻表、计时、投影和路网测试 |
+| [单元测试](app/src/test/java/cn/focustrain/journey) | 时刻表、计时、投影、路网、城市和音频测试 |
 | [离线资源](app/src/main/assets) | 站表、时刻表、铁路图、地图背景和地形 |
 | [路网工具](tools/network/README.md) | 生成和验证铁路网络及地图图层 |
 | [时刻表工具](tools/timetable/README.md) | 车次核对规则、跨夜处理与资源生成 |
+| [城市映射工具](tools/cities/README.md) | 生成小红书搜索使用的车站到城市对照表 |
 
 ## 数据来源与资源
 
@@ -103,4 +114,5 @@ adb install -r app/build/outputs/apk/preview/app-preview.apk
 - `app/src/main/assets/stations.tsv` 各列为站名、电报码、城市、省份、拼音、简拼、纬度、经度、估算标记。626 站按站名匹配 [Chinese Railway GTFS 的站点快照](https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261221-054817)，另 54 站补充公开坐标。渭南南和庆阳山使用区域中心估算。详见[补充坐标来源](data/补充坐标来源.md)。
 - `points.tsv` 为上述 GTFS 的 3,289 个沿途参考点。站点位置数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，相关数据库按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。两份 TSV 均随源代码提供。
 - 区域中心参考 [city-geo](https://github.com/88250/city-geo)，随附 [MulanPSL-2.0](data/MulanPSL-2.0.txt)。`terrain.tsv` 是从 [Natural Earth](https://www.naturalearthdata.com/) 公有领域陆地、湖泊、河流矢量数据裁剪和简化得到的离线几何数据。
-- 首页列车插画为本项目生成。三段循环 WAV 以程序合成。图标使用 Material Icons 及工程内矢量资源。
+- [离线城市表](app/src/main/assets/cities.tsv) 覆盖 3,345 个不同站名，优先采用 [12306 车站表](https://kyfw.12306.cn/otn/resources/js/framework/station_name.js) 的城市字段。其余使用已有站表和 [DataV 城市边界](https://geo.datav.aliyun.com/areas_v3/bound/100000_full_city.json) 估算，边界附近可能有偏差。
+- 首页列车插画为本项目生成。环境音由 [Soundscape](app/src/main/java/cn/focustrain/journey/Soundscape.kt) 实时生成 24 kHz 单声道 PCM，通过 [AudioTrack](https://developer.android.com/reference/android/media/AudioTrack) 流式播放。图标使用 Material Icons 及工程内矢量资源。

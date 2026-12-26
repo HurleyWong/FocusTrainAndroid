@@ -108,7 +108,7 @@ data class Route(
                     val gap =
                         if (max(from, to) >= .25) " 起终点距站点约 %.1f / %.1f km。".format(from, to)
                         else ""
-                    "$number · ${train.times}。按铁路网估算路线，附近车站不一定停靠。" + gap + " 点击站名探索。"
+                    "$number · ${train.times}。按铁路网估算路线，附近车站不一定停靠。" + gap + " 点城市或地图标注，查看当地旅行笔记。"
                 }
             }
 }
