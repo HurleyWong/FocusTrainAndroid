@@ -24,6 +24,7 @@ class Store private constructor(val app: Application) {
             rows.map { Station.parse(it) }.toList()
         }
     val byName = stations.associateBy { it.name }
+    internal val updates = AppUpdates(app)
     val cities by lazy { CityIndex(app.assets.open("cities.tsv")) }
     val points by lazy {
         app.assets.open("points.tsv").bufferedReader().useLines { rows ->

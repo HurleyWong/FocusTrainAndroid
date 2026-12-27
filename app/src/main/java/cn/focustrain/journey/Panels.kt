@@ -60,6 +60,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
             "a" -> "选择出发站"
             "b" -> "选择到达站"
             "history" -> "旅行票夹"
+            "updates" -> "版本更新"
 
             "discover" -> "按时长找站"
             "purpose" -> "专注类型"
@@ -117,6 +118,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
         ) {
             Toolbar(title, back = close)
             when (page) {
+                "updates" -> UpdatePanel(s.updates)
                 "discover" -> Discover(s, close)
                 "a",
                 "b" -> {

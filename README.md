@@ -2,9 +2,9 @@
 
 把一次专注变成一趟火车旅行。选好车次，戴上耳机，列车就会随着倒计时沿地图前进。到站后，你会得到一张记录这次专注的纪念车票。
 
-**[下载 v0.0.5 预览版 APK](https://github.com/HurleyWong/FocusTrainAndroid/releases/download/v0.0.5/FocusTrain-0.0.5-preview.apk)** · [版本记录](https://github.com/HurleyWong/FocusTrainAndroid/releases) · [从源码构建](#从源码构建)
+**[下载 v0.0.6 预览版 APK](https://github.com/HurleyWong/FocusTrainAndroid/releases/download/v0.0.6/FocusTrain-0.0.6-preview.apk)** · [版本记录](https://github.com/HurleyWong/FocusTrainAndroid/releases) · [从源码构建](#从源码构建)
 
-适用于 Android 10 及以上设备。安装包约 23.1 MiB，使用测试证书签名。核心计时、地图与车次查询可离线使用。
+适用于 Android 10 及以上设备。安装包约 23.5 MiB，使用测试证书签名。核心计时、地图与车次查询可离线使用。
 
 | 规划旅程 | 按时长找站 | 旅行足迹 |
 |:---:|:---:|:---:|
@@ -21,7 +21,23 @@
 |:---:|:---:|:---:|
 | ![列车位置与进度](screenshots/journey.png) | ![纯净计时](screenshots/minimal.png) | ![深色主题](screenshots/dark.png) |
 
-## v0.0.5 更新
+## v0.0.6 检查更新与后台下载
+
+首次使用请手动安装上方的 v0.0.6 APK。旧版本还没有检查更新入口。之后可以在应用内完成以下步骤。
+
+1. 打开「设置 → 检查更新」，查看 [GitHub Release](https://github.com/HurleyWong/FocusTrainAndroid/releases/latest) 的最新版本、安装包大小和更新内容。检查失败时可以重试或切换线路。
+2. 默认通过 GitHub 直连。连接较慢时可选择「镜像加速」，通过第三方 [gh-proxy.com](https://gh-proxy.com/) 检查或下载。应用会记住选择。镜像可能有缓存，版本信息以 GitHub 为准。
+3. 点「后台下载」后可返回专注页面或切换应用。允许通知可查看进度和接收完成提醒，拒绝通知也能在设置中查看。下载可能使用移动数据。
+4. 下载中可以暂停、继续或切换线路。服务器支持分段请求时尽量续传，否则重新下载。网络中断时会自动重试，系统省电策略或强制停止应用可能延后任务。
+5. 下载后会校验文件大小、SHA-256、包名、版本和签名。点「安装更新」后，按 Android 系统提示授权并确认安装。也可以清除下载的文件。
+
+| 检查更新 | 断点续传 | 安装确认前 |
+|:---:|:---:|:---:|
+| ![版本检查](screenshots/updates.png) | ![暂停后继续下载](screenshots/resume.png) | ![完成校验](screenshots/ready.png) |
+
+后两图来自模拟器低版本测试构建。用它验证了从公开 Release 下载、重启后续传和系统安装流程。
+
+## v0.0.5 界面、环境音与沿途探索
 
 - **界面**　参考 [Telegram Android 的新版导航](https://telegram.org/blog/crafting-android-design-and-more)，将出发、足迹、票夹和设置放在底部。首页右上角可搜索到达站和切换日夜模式，点今日进度可直接查看足迹。
 - **连续环境音**　铁轨声、细雨声、海浪声由设备实时合成。三种声音共用一条音轨，切换时用约 650 毫秒交叉淡化。暂停、静音、结束和到站时停止播放。
@@ -56,21 +72,21 @@
 
 ### 时刻表与地图精度
 
-v0.0.5 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12-23 始发日期筛选，车次号、列车标识、始发站、终到站及站数已与 12306 公开查询结果核对。中间停站和时间来自 [Chinese Railway GTFS](https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261222-084124)。收录范围有限，实际开行和余票请通过应用内「查 12306」或 [铁路 12306](https://kyfw.12306.cn/otn/leftTicket/init) 确认。
+v0.0.6 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12-23 始发日期筛选，车次号、列车标识、始发站、终到站及站数已与 12306 公开查询结果核对。中间停站和时间来自 [Chinese Railway GTFS](https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261222-084124)。收录范围有限，实际开行和余票请通过应用内「查 12306」或 [铁路 12306](https://kyfw.12306.cn/otn/leftTicket/init) 确认。
 
 应用沿 OpenStreetMap 铁路网在可定位的经停站间分段寻路，无法分段时尝试在起终站间直接寻路。列车位置由专注进度和轨迹长度推算，可能与实际运营线路及里程有差异。应用不提供实时列车定位、出行导航或购票服务。
 
 ## 安装与校验
 
-从上方下载 APK，在 Android 上打开并按系统提示安装。使用同一测试签名的 v0.0.4 可直接覆盖升级。自行编译的 APK 可能使用不同签名，卸载应用会清除本地记录。
+从上方下载 APK，在 Android 上打开并按系统提示安装。使用同一测试签名的 v0.0.5 可直接覆盖升级。自行编译的 APK 可能使用不同签名，卸载应用会清除本地记录。
 
 可在 macOS 上运行以下命令核对下载文件，Linux 可使用 `sha256sum`。
 
 ```sh
-shasum -a 256 FocusTrain-0.0.5-preview.apk
+shasum -a 256 FocusTrain-0.0.6-preview.apk
 ```
 
-v0.0.5 的 SHA-256 校验值为 `c155991a55d7a5b34a5b231c746949bbad7ca56aa0940c9d4c8aead963f80b8b`。
+v0.0.6 的 SHA-256 校验值为 `2411086a516849a1d2244aa8e20d239307bd67145caf51aa4342adb059ca0765`。
 
 ## 从源码构建
 
@@ -87,11 +103,12 @@ adb install -r app/build/outputs/apk/preview/app-preview.apk
 
 - **调试**　运行 `./gradlew assembleDebug`。预览版启用 R8 和资源压缩，使用构建机器上的调试证书。正式发布前请配置独立的发布签名。
 - **版本**　[version.properties](version.properties) 是版本号的唯一来源。非重大更新先单独运行 `./gradlew bumpPatch`，再重新构建。日常构建不会改变版本号。
-- **测试**　v0.0.5 通过 28 项 JVM 测试，覆盖车站筛选、推荐、跨夜时刻、全表时序、铁路轨迹、地图缩放、计时、目标、连续打卡、城市映射及音频连续性。Android 16 Pixel 7 模拟器上已验证从 0.0.4 升级、暂停恢复、环境音切换、纯净模式、日夜主题及城市链接面板。小红书客户端及实体机表现尚未验证。
+- **测试**　v0.0.6 通过 34 项 JVM 测试，新增版本排序、Release 附件筛选、分段响应、断点续传和损坏文件检测。Android 16 Pixel 7 模拟器已验证从 v0.0.5 覆盖安装、GitHub 与镜像检查、下载暂停恢复和断网提示。尚未在实体机上验证。
+- **更新发布**　应用使用 [GitHub 最新 Release 接口](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)，读取公开的正式 Release 和已上传的 APK。后续沿用三段版本号、同一签名及命名格式，例如 `v0.0.7` 与 `FocusTrain-0.0.7-preview.apk`。APK 必须含有 GitHub 提供的 SHA-256 摘要。后台任务使用 [WorkManager](https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running)。
 
 ## 隐私与运行限制
 
-行程、随记、目标与偏好保存在本机。应用不申请定位、相机或网络权限。主动打开外部链接时，浏览器或目标应用会收到城市搜索关键词或 12306 起终站信息。
+行程、随记、目标与偏好保存在本机。应用不申请定位或相机权限。版本检查和下载需要联网。点击检查后会请求公开版本信息，选择镜像时第三方会收到相应请求。更新过程不向服务器发送旅程或随记。安装包保存在应用私有目录中。主动打开外部链接时，浏览器或目标应用会收到城市搜索关键词或 12306 起终站信息。
 
 计时依赖设备时间，修改系统时间可能影响倒计时。播放环境音时使用媒体前台服务和限定时长的唤醒锁，锁屏仍可播放。系统或耳机切换音频输出时可能打断声音。静音时使用非精确闹钟，后台省电策略可能延后提醒。设备重启或应用被强制停止后，请重新打开应用恢复计时调度。
 
@@ -100,7 +117,7 @@ adb install -r app/build/outputs/apk/preview/app-preview.apk
 | 目录 | 内容 |
 |---|---|
 | [应用源码](app/src/main/java/cn/focustrain/journey) | Compose 界面、旅程状态、音频、地图和小组件 |
-| [单元测试](app/src/test/java/cn/focustrain/journey) | 时刻表、计时、投影、路网、城市和音频测试 |
+| [单元测试](app/src/test/java/cn/focustrain/journey) | 时刻表、计时、投影、路网、城市、音频和更新测试 |
 | [离线资源](app/src/main/assets) | 站表、时刻表、铁路图、地图背景和地形 |
 | [路网工具](tools/network/README.md) | 生成和验证铁路网络及地图图层 |
 | [时刻表工具](tools/timetable/README.md) | 车次核对规则、跨夜处理与资源生成 |

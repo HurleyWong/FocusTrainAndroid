@@ -1,5 +1,6 @@
 package cn.focustrain.journey
 
+import android.content.Intent
 import android.os.*
 import android.view.WindowManager
 import androidx.activity.*
@@ -37,10 +38,22 @@ val I = Icons.Rounded
 val Round = RoundedCornerShape(17.dp)
 
 class MainActivity : ComponentActivity() {
+    private var showUpdates by mutableStateOf(false)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == OPEN_UPDATES) showUpdates = true
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val store = Store.get(this)
-        setContent { TrainTheme(store.theme) { Surface(Modifier.fillMaxSize()) { Home(store) } } }
+        showUpdates = savedInstanceState == null && intent.action == OPEN_UPDATES
+        setContent {
+            TrainTheme(store.theme) {
+                Surface(Modifier.fillMaxSize()) { Home(store, showUpdates) { showUpdates = false } }
+            }
+        }
     }
 
     override fun onResume() {
@@ -50,7 +63,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Home(s: Store) {
+fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
     val activity = androidx.activity.compose.LocalActivity.current ?: return
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -66,7 +79,7 @@ fun Home(s: Store) {
             while (true) {
                 now = System.currentTimeMillis()
                 if (s.finish(now)) {
-                    page = ""
+                    if (page != "updates") page = ""
                     break
                 }
                 delay(400)
@@ -82,7 +95,14 @@ fun Home(s: Store) {
     val go: (String) -> Unit = { page = it }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var pure by rememberSaveable(t?.start) { mutableStateOf(false) }
-    SystemBars(LocalNight.current || (pure && t != null && !done))
+    LaunchedEffect(showUpdates) {
+        if (showUpdates) {
+            if (t == null) tab = 3
+            page = "updates"
+            handled()
+        }
+    }
+    SystemBars(LocalNight.current || (pure && t != null && !done && page.isEmpty()))
     var day by remember { mutableStateOf(LocalDate.now()) }
     LaunchedEffect(t, tab, page) {
         while (true) {
@@ -119,7 +139,7 @@ fun Home(s: Store) {
                     when (tab) {
                         1 -> Insights(s, stats)
                         2 -> Wallet(s, stats, { tab = 0 })
-                        else -> Preferences(s)
+                        else -> Preferences(s) { go("updates") }
                     }
                 }
             } else {

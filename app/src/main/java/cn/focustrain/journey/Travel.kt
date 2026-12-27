@@ -290,7 +290,7 @@ fun GoalDialog(s: Store, close: () -> Unit) {
 }
 
 @Composable
-fun Preferences(s: Store) {
+fun Preferences(s: Store, openUpdates: () -> Unit) {
     var edit by rememberSaveable { mutableStateOf(false) }
     if (edit) GoalDialog(s) { edit = false }
     Column(
@@ -316,6 +316,14 @@ fun Preferences(s: Store) {
                 ActionCell(mode.title, icon, tint, chosen = s.theme == mode) { s.applyTheme(mode) }
             }
         }
+        SectionTitle("应用")
+        Group {
+            ActionCell("检查更新", I.SystemUpdate, Teal, s.updates.label) {
+                openUpdates()
+                if (s.updates.state == UpdateState.IDLE || s.updates.state == UpdateState.CURRENT)
+                    s.updates.check()
+            }
+        }
         SectionTitle("乘车指南")
         Column(
             Modifier.fillMaxWidth().clip(Round).background(Tile).padding(17.dp),
@@ -327,7 +335,7 @@ fun Preferences(s: Store) {
             Text("只有完成的行程能积累时长、里程和城市印章。提前结束的行程可在票夹的「退票」中查看。", fontSize = 14.sp)
         }
         Text(
-            "专注列车  ·  v" + s.app.packageManager.getPackageInfo(s.app.packageName, 0).versionName,
+            "专注列车  ·  v" + s.updates.current,
             fontSize = 12.sp,
             color = Muted,
             modifier = Modifier.padding(vertical = 22.dp),
