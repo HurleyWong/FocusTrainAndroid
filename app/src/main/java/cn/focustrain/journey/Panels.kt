@@ -79,6 +79,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
             "purpose" -> "专注类型"
             "time" -> "专注时长"
             "map" -> "沿途探索"
+            "atlas" -> "火车旅行路线图"
             "vehicle" -> "选择列车"
             else -> "环境音"
         }
@@ -132,6 +133,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
             Toolbar(title, back = close)
             when (page) {
                 "updates" -> UpdatePanel(s.updates)
+                "atlas" -> TravelAtlasPanel(s)
                 "discover" -> Discover(s, close)
                 "a",
                 "b" -> {

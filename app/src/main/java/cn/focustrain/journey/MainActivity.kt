@@ -139,11 +139,15 @@ fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
                         else -> "设置"
                     }
                 ) {
+                    if (tab == 1 || tab == 2)
+                        IconButton({ go("atlas") }) {
+                            Icon(I.Map, "旅行路线图", Modifier.size(21.dp), tint = Muted)
+                        }
                     if (tab != 3) IconButton({ tab = 3 }) { Icon(I.Settings, "设置", tint = Muted) }
                 }
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     when (tab) {
-                        1 -> Insights(s, stats)
+                        1 -> Insights(s, stats) { go("atlas") }
                         2 -> Wallet(s, stats, { tab = 0 })
                         else -> Preferences(s) { go("updates") }
                     }

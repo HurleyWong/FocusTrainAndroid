@@ -38,7 +38,7 @@ class Store private constructor(val app: Application) {
     }
 
     internal val contextLayer by lazy { ContextLayer(app.assets) }
-    private val planner = Planner(stations) { app.assets.open("graph0.bin") }
+    internal val planner = Planner(stations) { app.assets.open("graph0.bin") }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     var planning by mutableStateOf(true)
         private set

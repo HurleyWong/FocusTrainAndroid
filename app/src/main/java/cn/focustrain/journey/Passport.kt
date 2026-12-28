@@ -364,7 +364,119 @@ private fun StampDetailSheet(city: String, rides: List<Journey>, close: () -> Un
 }
 
 @Composable
-fun Insights(s: Store, stats: Progress) {
+private fun TravelAtlasCard(s: Store, stats: Progress, openAtlas: () -> Unit) {
+    val context = LocalContext.current
+    val night = LocalNight.current
+    val atlas = rememberTravelAtlas(s)
+    val style = if (night) AtlasStyle.OBSIDIAN else AtlasStyle.PAPER
+    var busy by remember { mutableStateOf(false) }
+
+    PaperCard {
+        Headline(
+            "旅行路线图",
+            if (stats.arrived.isEmpty()) "" else "${stats.arrived.size} 趟 · %.0f km".format(stats.km),
+            badge = stats.arrived.isNotEmpty(),
+        )
+        Spacer(Modifier.height(12.dp))
+        Box(
+            Modifier.fillMaxWidth()
+                .height(214.dp)
+                .clip(RadiusXl)
+                .border(1.dp, Rule, RadiusXl)
+                .clickable(onClick = openAtlas)
+        ) {
+            if (atlas != null) {
+                TravelAtlasCanvas(
+                    s = s,
+                    atlas = atlas,
+                    style = style,
+                    chinaWide = atlas.isEmpty,
+                    interactive = false,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Box(
+                    Modifier.fillMaxSize().background(Open.surface),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = Ink)
+                }
+            }
+            if (stats.arrived.isEmpty()) {
+                Box(
+                    Modifier.align(Alignment.Center)
+                        .padding(16.dp)
+                        .clip(RadiusLg)
+                        .background(Open.glass, RadiusLg)
+                        .border(1.dp, BorderStrong, RadiusLg)
+                        .padding(horizontal = 14.dp, vertical = 9.dp)
+                ) {
+                    Text(
+                        "完成第一趟旅程后，将自动绘制你的铁路旅行路线图",
+                        fontSize = 12.sp,
+                        fontWeight = OpenMedium,
+                        color = Ink,
+                    )
+                }
+            } else {
+                Box(Modifier.align(Alignment.BottomEnd).padding(10.dp)) {
+                    Capsule("全屏与风格", I.OpenInFull, openAtlas)
+                }
+            }
+        }
+        if (stats.arrived.isNotEmpty() && atlas != null) {
+            Spacer(Modifier.height(12.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        if (!busy) {
+                            busy = true
+                            saveAtlasPoster(context, s, atlas, style, chinaWide = false) {
+                                busy = false
+                            }
+                        }
+                    },
+                    enabled = !busy,
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, BorderStrong),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Tile, contentColor = Ink),
+                    modifier = Modifier.weight(1f).height(40.dp),
+                ) {
+                    Icon(I.Download, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text(if (busy) "生成中…" else "导出下载", fontSize = 13.sp, fontWeight = OpenMedium)
+                }
+                Button(
+                    onClick = {
+                        if (!busy) {
+                            busy = true
+                            shareAtlasPoster(context, s, atlas, style, chinaWide = false) {
+                                busy = false
+                            }
+                        }
+                    },
+                    enabled = !busy,
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = OnInk),
+                    elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
+                    modifier = Modifier.weight(1f).height(40.dp),
+                ) {
+                    Icon(I.Share, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("分享路线图", fontSize = 13.sp, fontWeight = OpenMedium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun Insights(s: Store, stats: Progress, openAtlas: () -> Unit = {}) {
     var edit by rememberSaveable { mutableStateOf(false) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     if (edit) GoalDialog(s) { edit = false }
@@ -380,6 +492,7 @@ fun Insights(s: Store, stats: Progress) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { Daily(stats) { edit = true } }
+            item { TravelAtlasCard(s, stats, openAtlas) }
             item { Trend(stats) }
             item {
                 PaperCard {

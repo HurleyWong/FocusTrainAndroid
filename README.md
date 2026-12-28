@@ -2,9 +2,9 @@
 
 把一次专注变成一趟火车旅行。选好车次，戴上耳机，列车就会随着倒计时沿地图前进。到站后，你会得到一张记录这次专注的纪念车票。
 
-**[下载 v0.0.7 预览版 APK](https://github.com/HurleyWong/FocusTrainAndroid/releases/download/v0.0.7/FocusTrain-0.0.7-preview.apk)** · [版本记录](https://github.com/HurleyWong/FocusTrainAndroid/releases) · [从源码构建](#从源码构建)
+**[下载 v0.0.8 预览版 APK](https://github.com/HurleyWong/FocusTrainAndroid/releases/download/v0.0.8/FocusTrain-0.0.8-preview.apk)** · [版本记录](https://github.com/HurleyWong/FocusTrainAndroid/releases) · [从源码构建](#从源码构建)
 
-适用于 Android 10 及以上设备。安装包约 23.5 MiB，使用测试证书签名。核心计时、地图与车次查询可离线使用。
+适用于 Android 10 及以上设备。安装包约 23.6 MiB，使用测试证书签名。核心计时、地图与车次查询可离线使用。
 
 | 规划旅程 | 按时长找站 | 旅行足迹 |
 |:---:|:---:|:---:|
@@ -20,6 +20,16 @@
 | 途中地图 | 纯净模式 | 深色首页 |
 |:---:|:---:|:---:|
 | ![列车位置与进度](screenshots/journey.png) | ![纯净计时](screenshots/minimal.png) | ![深色主题](screenshots/dark.png) |
+
+## v0.0.8 全部旅程火车旅行路线图与分享导出
+
+- **全旅程铁路路线图**　自动聚合全部已完成的火车旅程，通过离线铁路网还原真实 OSM 轨迹并汇总成一张全国铁路旅行路线图；高频往返线路自动加粗发光，起终点城市按印章印泥色标注且自动避让防重叠。
+- **全屏交互与三种海报风格**　在「旅行足迹」新增实时路线图预览卡，并支持从足迹或票夹进入全屏路线图：支持双指缩放拖拽、「足迹聚焦 / 全国全图」视角切换，以及 **极简纸墨**、**星夜轨迹**、**复古舆图** 三套 OpenUI 风格海报主题。
+- **高清海报下载与一键分享**　支持导出 `1440×1920`（3:4 竖版）高清旅行路线图海报到系统相册（`Pictures/FocusTrain`），海报自动排版地图比例尺、指北针、累计里程/趟数/城市/时长统计以及 5 枚目的地专属城市矢量印章；支持直接调用系统分享面板一键分享至微信、小红书等应用。
+
+| 足迹路线图预览 | 星夜轨迹全屏路线图 |
+|:---:|:---:|
+| ![足迹与路线图](screenshots/footprints.png) | ![星夜轨迹全屏路线图](screenshots/atlas.png) |
 
 ## v0.0.7 OpenUI 界面重构、专属城市印章与检查更新升级
 
@@ -78,7 +88,7 @@
 
 ### 时刻表与地图精度
 
-v0.0.7 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12-23 始发日期筛选，车次号、列车标识、始发站、终到站及站数已与 12306 公开查询结果核对。中间停站和时间来自 [Chinese Railway GTFS](https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261222-084124)。收录范围有限，实际开行和余票请通过应用内「查 12306」或 [铁路 12306](https://kyfw.12306.cn/otn/leftTicket/init) 确认。
+v0.0.8 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12-23 始发日期筛选，车次号、列车标识、始发站、终到站及站数已与 12306 公开查询结果核对。中间停站和时间来自 [Chinese Railway GTFS](https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261222-084124)。收录范围有限，实际开行和余票请通过应用内「查 12306」或 [铁路 12306](https://kyfw.12306.cn/otn/leftTicket/init) 确认。
 
 应用沿 OpenStreetMap 铁路网在可定位的经停站间分段寻路，无法分段时尝试在起终站间直接寻路。列车位置由专注进度和轨迹长度推算，可能与实际运营线路及里程有差异。应用不提供实时列车定位、出行导航或购票服务。
 
@@ -89,10 +99,10 @@ v0.0.7 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12
 可在 macOS 上运行以下命令核对下载文件，Linux 可使用 `sha256sum`。
 
 ```sh
-shasum -a 256 FocusTrain-0.0.7-preview.apk
+shasum -a 256 FocusTrain-0.0.8-preview.apk
 ```
 
-v0.0.7 的 SHA-256 校验值为 `e1db8d6595849f481f8d0aa498bc1183414a2f8e3b292e13c2905b36cc738027`。
+v0.0.8 的 SHA-256 校验值为 `a11017518eec8054241aab35e950940cf527222a052451c818b2008e55645dfc`。
 
 ## 从源码构建
 

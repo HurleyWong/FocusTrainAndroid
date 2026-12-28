@@ -27,7 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-private object Terrain {
+internal object Terrain {
     val shapes = Array(3) { NativePath() }
 
     @Synchronized
