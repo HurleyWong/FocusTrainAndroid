@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import java.time.LocalDate
 import java.time.ZoneId
@@ -87,11 +88,12 @@ fun CityLinks(city: City, close: () -> Unit) {
         Text(
             "搜索「${city.keyword}」，小红书网页版可能需要登录。",
             color = Muted,
-            modifier = androidx.compose.ui.Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+            fontSize = 13.sp,
+            modifier = androidx.compose.ui.Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
         )
-        ActionCell("打开小红书网页版", I.OpenInBrowser, Coral) { context.openWeb(web) }
-        ActionCell("搜索城市攻略", I.TravelExplore, Blue) { context.openWeb(search) }
-        ActionCell("复制小红书链接", I.ContentCopy, Violet) {
+        ActionCell("打开小红书网页版", I.OpenInBrowser, Open.danger) { context.openWeb(web) }
+        ActionCell("搜索城市攻略", I.TravelExplore, Open.brand) { context.openWeb(search) }
+        ActionCell("复制小红书链接", I.ContentCopy, Open.purple) {
             context.copyLink(web)
             close()
         }

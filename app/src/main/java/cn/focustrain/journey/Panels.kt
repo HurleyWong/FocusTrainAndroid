@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import androidx.core.net.toUri
 import java.time.*
@@ -40,18 +39,33 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
     BackHandler(onBack = close)
     if (page == "stop") {
         AlertDialog(
-            close,
-            title = { Text("提前结束旅程？") },
-            text = { Text("本次旅程将标记为退票，保留在票夹中，不计入打卡和累计里程。") },
+            onDismissRequest = close,
+            containerColor = Tile,
+            shape = Round,
+            title = {
+                Text(
+                    "提前结束旅程？",
+                    fontSize = 18.sp,
+                    fontWeight = OpenSemiBold,
+                    letterSpacing = (-0.3).sp,
+                )
+            },
+            text = {
+                Text(
+                    "本次旅程将标记为退票，保留在票夹中，不计入打卡和累计里程。",
+                    color = Muted,
+                    fontSize = 14.sp,
+                )
+            },
             confirmButton = {
                 TextButton({
                     s.cancelTrip()
                     close()
                 }) {
-                    Text("确认结束", color = AlertRed)
+                    Text("确认结束", color = AlertRed, fontWeight = OpenSemiBold)
                 }
             },
-            dismissButton = { TextButton(close) { Text("返回旅程") } },
+            dismissButton = { TextButton(close) { Text("返回旅程", color = Ink, fontWeight = OpenMedium) } },
         )
         return
     }
@@ -61,7 +75,6 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
             "b" -> "选择到达站"
             "history" -> "旅行票夹"
             "updates" -> "版本更新"
-
             "discover" -> "按时长找站"
             "purpose" -> "专注类型"
             "time" -> "专注时长"
@@ -75,16 +88,16 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
             Text(
                 if (sound) "旅途中持续播放，暂停或到站时停止。" else "完成旅程后，可在足迹中查看各类专注用时。",
                 color = Muted,
-                fontSize = 14.sp,
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                fontSize = 13.sp,
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
             )
             if (sound)
                 Sound.entries.forEach { a ->
                     val tint =
                         when (a) {
-                            Sound.RAIL -> Blue
-                            Sound.RAIN -> Violet
-                            Sound.SURF -> Teal
+                            Sound.RAIL -> Open.brand
+                            Sound.RAIN -> Open.purple
+                            Sound.SURF -> Open.teal
                             Sound.MUTE -> Muted
                         }
                     ActionCell(a.title, soundIcon(a), tint, chosen = s.sound == a) {
@@ -96,12 +109,12 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                 Purpose.entries.forEach { p ->
                     val tint =
                         when (p) {
-                            Purpose.FREE -> Gold
-                            Purpose.STUDY -> Blue
-                            Purpose.READ -> Teal
-                            Purpose.WORK -> Violet
-                            Purpose.CREATE -> Coral
-                            Purpose.REST -> Teal
+                            Purpose.FREE -> Open.warning
+                            Purpose.STUDY -> Open.brand
+                            Purpose.READ -> Open.teal
+                            Purpose.WORK -> Open.purple
+                            Purpose.CREATE -> Open.pink
+                            Purpose.REST -> Open.success
                         }
                     ActionCell(p.title, purposeIcon(p), tint, chosen = s.purpose == p) {
                         s.choosePurpose(p)
@@ -111,7 +124,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
         }
         return
     }
-    Surface(Modifier.fillMaxSize()) {
+    Surface(Modifier.fillMaxSize(), color = Paper) {
         Column(
             Modifier.fillMaxSize().navigationBarsPadding().imePadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -152,18 +165,27 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                     LazyColumn(
                         Modifier.fillMaxWidth().weight(1f),
                         state = list,
-                        contentPadding = PaddingValues(18.dp),
+                        contentPadding = PaddingValues(16.dp),
                     ) {
-                        if (matches.isEmpty()) item { Text("没有匹配的车站，请试试其他关键词。") }
+                        if (matches.isEmpty())
+                            item {
+                                Text(
+                                    "没有匹配的车站，请试试其他关键词。",
+                                    color = Muted,
+                                    fontSize = 14.sp,
+                                    modifier = Modifier.padding(top = 12.dp),
+                                )
+                            }
                         matches
                             .groupBy { it.city }
                             .forEach { (city, stations) ->
                                 item {
                                     Text(
-                                        city + "   ·   " + stations.first().province,
+                                        city + "  ·  " + stations.first().province,
                                         color = Muted,
-                                        modifier = Modifier.padding(vertical = 13.dp),
-                                        fontSize = 13.sp,
+                                        fontWeight = OpenMedium,
+                                        modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 8.dp),
+                                        fontSize = 12.sp,
                                     )
                                 }
                                 items(stations, key = { it.name }) { st ->
@@ -176,7 +198,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                                         if (same) "与另一站重合"
                                         else
                                             st.code +
-                                                "   " +
+                                                "  ·  " +
                                                 st.spelling.substringBefore(" ") +
                                                 (if (st.name in connections) "  ·  直达" else ""),
                                         I.Place,
@@ -205,12 +227,14 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                                     Vehicle.forNumber(it.number).title.contains(query.trim())
                             }
                         }
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                         Text(
                             r.label,
                             modifier = Modifier.padding(top = 14.dp),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 19.sp,
+                            fontWeight = OpenSemiBold,
+                            letterSpacing = (-0.3).sp,
+                            fontSize = 18.sp,
+                            color = Ink,
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -219,8 +243,11 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                                 Modifier.weight(1f),
                                 fontSize = 12.sp,
                                 color = Muted,
+                                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                             )
-                            TextButton({ context.checkTrain(r) }) { Text("查 12306 ↗") }
+                            TextButton({ context.checkTrain(r) }) {
+                                Text("查 12306 ↗", color = Ink, fontSize = 13.sp, fontWeight = OpenMedium)
+                            }
                         }
                         SearchBox(query, "输入车次或类型，如 G7541、城际") { query = it }
                         Text(
@@ -235,13 +262,15 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                     LazyColumn(
                         Modifier.fillMaxWidth().weight(1f),
                         state = list,
-                        contentPadding = PaddingValues(18.dp, 4.dp),
+                        contentPadding = PaddingValues(16.dp, 4.dp),
                     ) {
                         if (trains.isEmpty() && !s.planning)
                             item {
                                 Text(
                                     if (s.services.isEmpty()) "时刻表暂无直达车次，请更换车站。"
-                                    else "没有匹配的车次，请更换关键词。"
+                                    else "没有匹配的车次，请更换关键词。",
+                                    color = Muted,
+                                    fontSize = 14.sp,
                                 )
                             }
                         items(trains, key = { it.number }) { train ->
@@ -274,7 +303,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                     }
                     Text(
                         "铁路轨迹  ·  © OpenStreetMap contributors  ·  Natural Earth",
-                        color = Muted,
+                        color = Faint,
                         fontSize = 10.sp,
                         modifier =
                             Modifier.clickable {
@@ -291,19 +320,21 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                     )
                     LazyColumn(
                         Modifier.fillMaxWidth().weight(1f),
-                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 6.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                     ) {
                         item {
                             Text(
                                 "${r.label}   ·   ${r.length}",
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                fontWeight = OpenSemiBold,
+                                letterSpacing = (-0.25).sp,
+                                color = Ink,
                             )
                             Text(
                                 if (s.planning) "正在规划路线…" else r.description,
                                 fontSize = 13.sp,
                                 color = Muted,
-                                modifier = Modifier.padding(vertical = 10.dp),
+                                modifier = Modifier.padding(vertical = 8.dp),
                             )
                         }
                         if (r.track != null) {
@@ -357,7 +388,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                         Modifier.widthIn(max = 600.dp)
                             .fillMaxWidth()
                             .verticalScroll(rememberScrollState())
-                            .padding(18.dp),
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         var text by rememberSaveable {
@@ -371,13 +402,13 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             label = { Text("自定义时长（1–720 分钟）") },
-                            shape = Round,
+                            shape = RadiusLg,
                         )
                         Primary("使用此时长", I.Schedule, enabled = value in 1..720) {
                             s.configure(m = value)
                             close()
                         }
-                        HorizontalDivider(Modifier.padding(vertical = 16.dp))
+                        HorizontalDivider(Modifier.padding(vertical = 12.dp), thickness = 1.dp, color = Rule)
                         Line(
                             "按车次用时",
                             if (r.train == null) "暂无直达车次"
@@ -393,7 +424,11 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                             s.configure(m = 0)
                             close()
                         }
-                        Text("从现在开始倒计时，时长取所选区间的计划运行时间。", fontSize = 14.sp, color = Muted)
+                        Text(
+                            "从现在开始倒计时，时长取所选区间的计划运行时间。",
+                            fontSize = 13.sp,
+                            color = Muted,
+                        )
                     }
             }
         }
@@ -411,29 +446,45 @@ fun Line(
 ) {
     Row(
         Modifier.fillMaxWidth()
-            .padding(bottom = 4.dp)
-            .clip(RoundedCornerShape(15.dp))
-            .background(Tile)
+            .padding(bottom = 6.dp)
+            .clip(RadiusXl)
+            .background(Tile, RadiusXl)
+            .border(1.dp, if (chosen) Ink else Rule, RadiusXl)
             .clickable(onClick = tap)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(40.dp).background(if (chosen) Accent else SoftBlue, CircleShape),
+            Modifier.size(36.dp)
+                .background(if (chosen) Ink else Open.surface, RadiusMd),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 icon,
                 null,
-                Modifier.size(23.dp),
-                tint = if (chosen) MaterialTheme.colorScheme.onPrimary else Accent,
+                Modifier.size(19.dp),
+                tint = if (chosen) OnInk else Ink,
             )
         }
-        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-            Text(label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            if (desc.isNotEmpty()) Text(desc, fontSize = 13.sp, color = Muted)
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(
+                label,
+                fontSize = 15.sp,
+                fontWeight = OpenSemiBold,
+                letterSpacing = (-0.2).sp,
+                color = Ink,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+            )
+            if (desc.isNotEmpty())
+                Text(
+                    desc,
+                    fontSize = 12.sp,
+                    color = Muted,
+                    modifier = Modifier.padding(top = 2.dp),
+                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                )
         }
-        if (chosen) Icon(I.CheckCircle, "已选择", Modifier.size(22.dp), tint = Accent)
-        else Icon(arrow, null, Modifier.size(20.dp), tint = Muted)
+        if (chosen) Icon(I.CheckCircle, "已选择", Modifier.size(20.dp), tint = Ink)
+        else Icon(arrow, null, Modifier.size(18.dp), tint = Faint)
     }
 }

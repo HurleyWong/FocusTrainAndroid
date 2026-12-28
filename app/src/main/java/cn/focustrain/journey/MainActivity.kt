@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 
 val smallScreen
@@ -35,7 +36,7 @@ val smallScreen
     get() =
         with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 720.dp }
 val I = Icons.Rounded
-val Round = RoundedCornerShape(17.dp)
+val Round = RadiusCard
 
 class MainActivity : ComponentActivity() {
     private var showUpdates by mutableStateOf(false)
@@ -51,7 +52,9 @@ class MainActivity : ComponentActivity() {
         showUpdates = savedInstanceState == null && intent.action == OPEN_UPDATES
         setContent {
             TrainTheme(store.theme) {
-                Surface(Modifier.fillMaxSize()) { Home(store, showUpdates) { showUpdates = false } }
+                Surface(Modifier.fillMaxSize(), color = Paper) {
+                    Home(store, showUpdates) { showUpdates = false }
+                }
             }
         }
     }
@@ -102,6 +105,9 @@ fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
             handled()
         }
     }
+    LaunchedEffect(Unit) {
+        if (s.active == null) s.updates.checkQuietly()
+    }
     SystemBars(LocalNight.current || (pure && t != null && !done && page.isEmpty()))
     var day by remember { mutableStateOf(LocalDate.now()) }
     LaunchedEffect(t, tab, page) {
@@ -124,7 +130,7 @@ fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
         Quiet(t, left, progress, { pure = false }, s::toggle)
     } else {
         val night = LocalNight.current
-        Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize().background(Paper).navigationBarsPadding()) {
             if (t == null && tab != 0) {
                 Toolbar(
                     when (tab) {
@@ -149,13 +155,16 @@ fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
                         "今日已专注 ${stats.done} / ${stats.goal} 分钟",
                         onTitle = { tab = 1 },
                     ) {
-                        IconButton({ go("b") }) { Icon(I.Search, "搜索到达站", tint = Muted) }
+                        IconButton({ go("b") }) {
+                            Icon(I.Search, "搜索到达站", Modifier.size(21.dp), tint = Muted)
+                        }
                         IconButton({
                             s.applyTheme(if (night) ThemeMode.LIGHT else ThemeMode.DARK)
                         }) {
                             Icon(
                                 if (night) I.LightMode else I.DarkMode,
                                 if (night) "日间模式" else "夜间模式",
+                                Modifier.size(21.dp),
                                 tint = Muted,
                             )
                         }
@@ -163,11 +172,27 @@ fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
                 } else {
                     Toolbar(t.route.number, t.route.label) {
                         if (done)
-                            IconButton({ go("history") }) { Icon(I.ConfirmationNumber, "旅行票夹") }
+                            IconButton({ go("history") }) {
+                                Icon(I.ConfirmationNumber, "旅行票夹", tint = Ink)
+                            }
                         else
-                            TextButton({ pure = true }) {
-                                Icon(I.CenterFocusStrong, null)
-                                Text(" 纯净模式")
+                            Row(
+                                Modifier.padding(end = 6.dp)
+                                    .clip(CircleShape)
+                                    .background(SoftBlue, CircleShape)
+                                    .border(1.dp, Rule, CircleShape)
+                                    .clickable { pure = true }
+                                    .padding(horizontal = 11.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                Icon(I.CenterFocusStrong, null, Modifier.size(15.dp), tint = Ink)
+                                Text(
+                                    "纯净模式",
+                                    fontSize = 12.sp,
+                                    fontWeight = OpenMedium,
+                                    color = Ink,
+                                )
                             }
                     }
                 }
@@ -222,6 +247,43 @@ fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
                                 Arrangement.spacedBy(if (smallScreen) 8.dp else 10.dp),
                         ) {
                             if (t == null) {
+                                if (s.updates.showBanner) {
+                                    val rel = s.updates.release
+                                    val ready = s.updates.state == UpdateState.READY
+                                    if (rel != null) {
+                                        Row(
+                                            Modifier.fillMaxWidth()
+                                                .openCard(RadiusXl)
+                                                .clickable { go("updates") }
+                                                .padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            OpenBadge(
+                                                if (ready) "待安装" else "新版本",
+                                                if (ready) OpenBadgeTone.SUCCESS else OpenBadgeTone.INFO,
+                                                icon = if (ready) I.InstallMobile else I.SystemUpdate,
+                                            )
+                                            Text(
+                                                if (ready) "v${rel.version} 已就绪，点此安装"
+                                                else "发现 v${rel.version}，点击更新",
+                                                fontSize = 13.sp,
+                                                fontWeight = OpenMedium,
+                                                color = Ink,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f),
+                                                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                                            )
+                                            IconButton(
+                                                onClick = { s.updates.dismissBanner() },
+                                                modifier = Modifier.size(28.dp),
+                                            ) {
+                                                Icon(I.Close, "忽略提示", Modifier.size(16.dp), tint = Faint)
+                                            }
+                                        }
+                                    }
+                                }
                                 Ticket(s, go)
                                 TimeChoice(s, go)
                                 if (compact) {
@@ -250,22 +312,21 @@ fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
                                         ActionCell(
                                             "专注类型",
                                             purposeIcon(s.purpose),
-                                            Violet,
+                                            Open.purple,
                                             s.purpose.title,
                                         ) {
                                             go("purpose")
                                         }
                                         Separator()
-                                        ActionCell("环境音", soundIcon(s.sound), Teal, s.sound.title) {
+                                        ActionCell("环境音", soundIcon(s.sound), Open.teal, s.sound.title) {
                                             go("sound")
                                         }
                                     }
                             } else {
                                 Column(
                                     Modifier.fillMaxWidth()
-                                        .clip(Round)
-                                        .background(Tile)
-                                        .padding(horizontal = 15.dp, vertical = 14.dp),
+                                        .openCard(Round)
+                                        .padding(horizontal = 16.dp, vertical = 16.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
                                     Session(s, t, left, progress, go, { pure = true }, stats)
@@ -278,7 +339,7 @@ fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
                     Box(
                         Modifier.widthIn(max = 600.dp)
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 5.dp)
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
                     ) {
                         if (t == null)
                             Primary(
@@ -297,7 +358,7 @@ fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
                     }
                 }
             }
-            if (t == null) Deck(tab) { tab = it }
+            if (t == null) Deck(tab, updateBadge = s.updates.hasUpdate) { tab = it }
         }
     }
     if (page.isNotEmpty()) Panels(page, s, progress, go)
@@ -305,16 +366,24 @@ fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
 
 @Composable
 fun Capsule(label: String, icon: ImageVector, tap: () -> Unit) {
+    val t = Open
     Row(
         Modifier.clip(CircleShape)
-            .background(Tile.copy(.94f))
+            .background(t.glass, CircleShape)
+            .border(1.dp, t.borderStrong, CircleShape)
             .clickable(onClick = tap)
-            .padding(horizontal = 14.dp, vertical = 9.dp),
+            .padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Icon(icon, null, Modifier.size(17.dp), tint = Accent)
-        Text(label, fontSize = 13.sp, color = Ink, fontWeight = FontWeight.SemiBold)
+        Icon(icon, null, Modifier.size(15.dp), tint = t.ink)
+        Text(
+            label,
+            fontSize = 12.sp,
+            color = t.ink,
+            fontWeight = OpenMedium,
+            letterSpacing = (-0.1).sp,
+        )
     }
 }
 
@@ -326,15 +395,24 @@ fun Primary(
     enabled: Boolean = true,
     tap: () -> Unit,
 ) {
+    val t = Open
     Button(
         onClick = tap,
-        modifier = modifier.fillMaxWidth().height(if (smallScreen) 48.dp else 52.dp),
+        modifier = modifier.fillMaxWidth().height(if (smallScreen) 46.dp else 50.dp),
         shape = CircleShape,
         enabled = enabled,
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = t.ink,
+                contentColor = t.onInk,
+                disabledContainerColor = t.ink.copy(alpha = 0.28f),
+                disabledContentColor = t.onInk.copy(alpha = 0.72f),
+            ),
+        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
     ) {
-        Icon(icon, null, Modifier.size(25.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Icon(icon, null, Modifier.size(20.dp))
+        Spacer(Modifier.width(7.dp))
+        Text(label, fontSize = 15.sp, fontWeight = OpenMedium, letterSpacing = (-0.15).sp)
     }
 }
 
@@ -352,24 +430,38 @@ fun Option(
     value: String,
     icon: ImageVector,
     modifier: Modifier,
-    background: Color = Paper,
+    background: Color = SoftBlue,
     tap: () -> Unit,
 ) {
     Row(
         modifier
-            .height(if (smallScreen) 54.dp else 65.dp)
-            .clip(Round)
-            .background(background)
+            .height(if (smallScreen) 54.dp else 62.dp)
+            .clip(RadiusLg)
+            .background(background, RadiusLg)
+            .border(1.dp, Rule, RadiusLg)
             .clickable(onClick = tap)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.size(25.dp), tint = Accent)
-        Column(Modifier.weight(1f).padding(start = 10.dp)) {
-            Text(title, fontSize = 12.sp, color = Muted)
-            Text(value, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Box(
+            Modifier.size(32.dp).background(Open.surfaceStrong, RadiusMd),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, null, Modifier.size(18.dp), tint = Ink)
         }
-        Icon(I.ChevronRight, null, Modifier.size(18.dp), tint = Muted)
+        Column(Modifier.weight(1f).padding(start = 10.dp)) {
+            Text(title, fontSize = 11.sp, color = Muted, fontWeight = OpenMedium)
+            Text(
+                value,
+                fontSize = 14.sp,
+                fontWeight = OpenSemiBold,
+                letterSpacing = (-0.15).sp,
+                color = Ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Icon(I.ChevronRight, null, Modifier.size(17.dp), tint = Faint)
     }
 }
 
@@ -377,63 +469,79 @@ fun Option(
 fun Ticket(s: Store, go: (String) -> Unit) {
     val route = s.route
 
-    Box(Modifier.fillMaxWidth().clip(Round).background(Tile)) {
+    Box(Modifier.fillMaxWidth().openCard(Round)) {
         Column {
             Row(
                 Modifier.fillMaxWidth()
                     .padding(
-                        horizontal = if (smallScreen) 14.dp else 19.dp,
-                        vertical = if (smallScreen) 9.dp else 12.dp,
+                        horizontal = if (smallScreen) 14.dp else 18.dp,
+                        vertical = if (smallScreen) 10.dp else 14.dp,
                     ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 StationLabel(route.a, true, Modifier.weight(1f)) { go("a") }
                 Box(
-                    Modifier.size(46.dp).clip(CircleShape).background(SoftBlue).clickable {
-                        s.configure(route.copy(a = route.b, b = route.a))
-                    },
+                    Modifier.size(40.dp)
+                        .clip(CircleShape)
+                        .background(Tile, CircleShape)
+                        .border(1.dp, BorderStrong, CircleShape)
+                        .clickable { s.configure(route.copy(a = route.b, b = route.a)) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(I.SwapHoriz, "交换车站", tint = Accent, modifier = Modifier.size(27.dp))
+                    Icon(I.SwapHoriz, "交换车站", tint = Ink, modifier = Modifier.size(20.dp))
                 }
                 StationLabel(route.b, false, Modifier.weight(1f)) { go("b") }
             }
             HorizontalDivider(
                 Modifier.padding(horizontal = 16.dp),
-                thickness = Dp.Hairline,
+                thickness = 1.dp,
                 color = Rule,
             )
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 50.dp).padding(horizontal = 17.dp),
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
-                    Modifier.weight(1f).clickable { go("vehicle") }.padding(vertical = 11.dp),
+                    Modifier.weight(1f).clickable { go("vehicle") }.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(I.Train, null, Modifier.size(18.dp), tint = Accent)
-                    Text(
-                        if (s.planning) "  查询中…"
-                        else if (route.number.isEmpty()) "  暂无直达" else "  " + route.number,
-                        fontWeight = FontWeight.Bold,
-                        color = Accent,
-                        fontSize = 15.sp,
-                    )
-                    Icon(I.ExpandMore, "选择列车班次", Modifier.size(17.dp), tint = Accent)
-                    Text(
-                        if (route.track != null) "  ·  " + route.length else "",
-                        color = Muted,
-                        fontSize = 12.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(
+                        Modifier.background(SoftBlue, CircleShape)
+                            .border(1.dp, Rule, CircleShape)
+                            .padding(horizontal = 9.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(I.Train, null, Modifier.size(14.dp), tint = Ink)
+                        Text(
+                            if (s.planning) "查询中…"
+                            else if (route.number.isEmpty()) "暂无直达" else route.number,
+                            fontWeight = OpenSemiBold,
+                            fontFamily = FontFamily.Monospace,
+                            color = Ink,
+                            fontSize = 13.sp,
+                        )
+                        Icon(I.ExpandMore, "选择列车班次", Modifier.size(15.dp), tint = Muted)
+                    }
+                    if (route.track != null)
+                        Text(
+                            "  ·  " + route.length,
+                            color = Muted,
+                            fontSize = 12.sp,
+                            fontWeight = OpenMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                        )
                 }
                 Row(
-                    Modifier.clickable { go("map") }.padding(vertical = 11.dp),
+                    Modifier.clip(CircleShape)
+                        .clickable { go("map") }
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("沿途探索", fontSize = 13.sp, color = Accent, fontWeight = FontWeight.SemiBold)
-                    Icon(I.ChevronRight, null, Modifier.size(16.dp), tint = Accent)
+                    Text("沿途探索", fontSize = 13.sp, color = Ink, fontWeight = OpenMedium)
+                    Icon(I.ChevronRight, null, Modifier.size(16.dp), tint = Muted)
                 }
             }
         }
@@ -446,27 +554,40 @@ fun StationLabel(st: Station, first: Boolean, modifier: Modifier, tap: () -> Uni
         modifier.clickable(onClick = tap),
         horizontalAlignment = if (first) Alignment.Start else Alignment.End,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(8.dp).background(if (first) Accent else AlertRed, CircleShape))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Box(Modifier.size(6.dp).background(if (first) BrandBlue else AlertRed, CircleShape))
             Text(
-                (if (first) "  出发站" else "  到达站") + "  " + st.code,
-                fontSize = 13.sp,
+                if (first) "出发" else "到达",
+                fontSize = 12.sp,
+                fontWeight = OpenMedium,
                 color = Muted,
+            )
+            Text(
+                st.code,
+                fontSize = 11.sp,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = OpenMedium,
+                color = Faint,
             )
         }
         Text(
             st.name,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(13.sp, 23.sp),
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(13.sp, 22.sp),
             fontSize =
                 when {
                     st.name.length > 5 -> 16.sp
                     st.name.length > 4 -> 19.sp
-                    else -> 23.sp
+                    else -> 22.sp
                 },
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(vertical = 3.dp),
+            fontWeight = OpenSemiBold,
+            letterSpacing = (-0.4).sp,
+            color = Ink,
+            modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
             textAlign = if (first) TextAlign.Start else TextAlign.End,
         )
     }
@@ -477,61 +598,80 @@ fun TimeChoice(s: Store, go: (String) -> Unit) {
     val m = s.minutes
     Column(
         Modifier.fillMaxWidth()
-            .clip(Round)
-            .background(Tile)
-            .padding(horizontal = 14.dp, vertical = if (smallScreen) 7.dp else 11.dp)
+            .openCard(Round)
+            .padding(horizontal = 14.dp, vertical = if (smallScreen) 9.dp else 13.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "专注时长",
-                fontWeight = FontWeight.Bold,
-                fontSize = 17.sp,
+                fontWeight = OpenSemiBold,
+                fontSize = 15.sp,
+                letterSpacing = (-0.2).sp,
+                color = Ink,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
-                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(12.sp, 17.sp),
+                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(12.sp, 15.sp),
             )
             Row(
                 Modifier.clip(CircleShape)
+                    .background(SoftBlue, CircleShape)
+                    .border(1.dp, Rule, CircleShape)
                     .clickable { go("discover") }
-                    .padding(horizontal = 9.dp, vertical = 6.dp),
+                    .padding(horizontal = 9.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(I.Explore, null, Modifier.size(13.dp), tint = Ink)
+                Text("按时长找站", color = Ink, fontSize = 12.sp, fontWeight = OpenMedium)
+            }
+            Spacer(Modifier.width(8.dp))
+            Row(
+                Modifier.clip(CircleShape)
+                    .clickable { go("time") }
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(I.Explore, null, Modifier.size(15.dp), tint = Accent)
-                Text(" 按时长找站", color = Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    if (m == 0 && s.route.track == null) "按车次"
+                    else if (m == 0) "${s.route.trainDuration/60000} 分钟"
+                    else if (m in listOf(5, 25, 45, 60)) "自定义" else "$m 分钟",
+                    color = Muted,
+                    fontSize = 13.sp,
+                    fontWeight = OpenMedium,
+                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                )
+                Icon(I.ExpandMore, "设置时长", Modifier.size(16.dp), tint = Muted)
             }
-            Spacer(Modifier.width(3.dp))
-            Text(
-                if (m == 0 && s.route.track == null) "按车次"
-                else if (m == 0) "${s.route.trainDuration/60000} 分钟"
-                else if (m in listOf(5, 25, 45, 60)) "自定义" else "$m 分钟",
-                color = Accent,
-                fontSize = 14.sp,
-                modifier = Modifier.clickable { go("time") }.padding(vertical = 6.dp),
-            )
-            Icon(I.ExpandMore, "设置时长", Modifier.size(19.dp).clickable { go("time") }, tint = Accent)
         }
-        Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth().clip(CircleShape).background(Paper).padding(3.dp)) {
+        Spacer(Modifier.height(10.dp))
+        Row(
+            Modifier.fillMaxWidth()
+                .clip(CircleShape)
+                .background(SoftBlue, CircleShape)
+                .border(1.dp, Rule, CircleShape)
+                .padding(3.dp)
+        ) {
             listOf(5, 25, 45, 60).forEach { minutes ->
                 val selected = m == minutes
                 val fill by
                     animateColorAsState(
-                        if (selected) Accent else Color.Transparent,
+                        if (selected) Ink else Color.Transparent,
                         label = "duration",
                     )
                 Box(
                     Modifier.weight(1f)
-                        .height(if (smallScreen) 35.dp else 39.dp)
+                        .height(if (smallScreen) 34.dp else 38.dp)
                         .clip(CircleShape)
-                        .background(fill)
+                        .background(fill, CircleShape)
                         .clickable { s.configure(m = minutes) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         "$minutes 分",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (selected) MaterialTheme.colorScheme.onPrimary else Muted,
+                        fontSize = 14.sp,
+                        fontWeight = OpenMedium,
+                        color = if (selected) OnInk else Muted,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                     )
                 }
             }
@@ -552,36 +692,86 @@ fun Session(
     val done = left == 0L
     val r = t.route
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            if (done) "已到站" else if (t.paused) "已暂停" else t.purpose.title + "专注中",
-            fontWeight = FontWeight.Bold,
-            color = Accent,
-            fontSize = 17.sp,
+        OpenBadge(
+            text = if (done) "已到站 · 获盖城市印章" else if (t.paused) "计时已暂停" else t.purpose.title + "专注中",
+            tone =
+                when {
+                    done -> OpenBadgeTone.SUCCESS
+                    t.paused -> OpenBadgeTone.WARNING
+                    else -> OpenBadgeTone.NEUTRAL
+                },
+            icon =
+                when {
+                    done -> I.CheckCircle
+                    t.paused -> I.PauseCircleOutline
+                    else -> purposeIcon(t.purpose)
+                },
         )
+        if (done) {
+            val stampDate =
+                (t.creditDate ?: localDay(t.end)).format(DateTimeFormatter.ofPattern("yy.MM.dd"))
+            val spec = cityStampSpec(r.b.city, r.b.province)
+            Spacer(Modifier.height(12.dp))
+            CityStampView(
+                city = r.b.city,
+                province = r.b.province,
+                stationCode = r.b.code,
+                dateLabel = stampDate,
+                size = if (smallScreen) 96.dp else 112.dp,
+            )
+            Text(
+                "抵达 " + r.b.name,
+                fontSize = 26.sp,
+                fontWeight = OpenSemiBold,
+                letterSpacing = (-0.6).sp,
+                color = Ink,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            Text(
+                spec.landmarkTitle,
+                fontSize = 12.sp,
+                color = Muted,
+                fontWeight = OpenMedium,
+                modifier = Modifier.padding(top = 2.dp, bottom = 6.dp),
+            )
+        } else {
+            Text(
+                clock(left),
+                fontSize =
+                    if (left >= 3600000) 44.sp else if (smallScreen) 48.sp else 58.sp,
+                fontWeight = OpenSemiBold,
+                letterSpacing = (-1.6).sp,
+                color = Ink,
+                modifier =
+                    Modifier.pointerInput(done) {
+                            detectTapGestures(onDoubleTap = { if (!done) quiet() })
+                        }
+                        .padding(vertical = if (smallScreen) 6.dp else 10.dp),
+                textAlign = TextAlign.Center,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+            )
+        }
         Text(
-            if (done) "抵达 " + r.b.name else clock(left),
-            fontSize =
-                if (done) 32.sp
-                else if (left >= 3600000) 44.sp else if (smallScreen) 48.sp else 62.sp,
-            fontWeight = FontWeight.Bold,
-            modifier =
-                Modifier.pointerInput(done) {
-                        detectTapGestures(onDoubleTap = { if (!done) quiet() })
-                    }
-                    .padding(vertical = if (smallScreen) 4.dp else 10.dp),
-            textAlign = TextAlign.Center,
+            "${r.vehicle.title} ${r.number}  ·  ${span(t.duration)}  ·  ${(progress*100).toInt()}%",
+            color = Muted,
+            fontSize = 13.sp,
+            fontWeight = OpenMedium,
             style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
         )
-        Text(
-            "${r.vehicle.title} ${r.number}   ·   ${span(t.duration)}   ·   ${(progress*100).toInt()}%",
-            color = Muted,
-        )
-        Spacer(Modifier.height(if (smallScreen) 10.dp else 24.dp))
+        Spacer(Modifier.height(if (smallScreen) 10.dp else 20.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(r.a.name, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(
+                r.a.name,
+                fontWeight = OpenSemiBold,
+                fontSize = 14.sp,
+                color = Ink,
+                modifier = Modifier.weight(1f),
+            )
             Text(
                 r.b.name,
-                fontWeight = FontWeight.Bold,
+                fontWeight = OpenSemiBold,
+                fontSize = 14.sp,
+                color = Ink,
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.End,
             )
@@ -590,10 +780,13 @@ fun Session(
             progress = { progress.toFloat() },
             modifier =
                 Modifier.fillMaxWidth()
-                    .padding(vertical = if (smallScreen) 6.dp else 12.dp)
-                    .height(7.dp)
+                    .padding(vertical = if (smallScreen) 6.dp else 10.dp)
+                    .height(5.dp)
                     .clip(CircleShape),
-            trackColor = SoftBlue,
+            color = if (done) Open.success else Ink,
+            trackColor = SurfaceStrong,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
         )
         Text(
             if (done)
@@ -601,14 +794,24 @@ fun Session(
                     if (stats.done >= stats.goal) "打卡成功" else "距目标还差 ${stats.goal-stats.done} 分钟"
             else "已行进 %.1f / %.1f km".format(progress * r.km, r.km),
             color = Muted,
-            fontSize = 14.sp,
+            fontSize = 13.sp,
+            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
         )
-        if (done) TextButton({ go("history") }) { Text("查看车票和写下随记  ›") }
+        if (done)
+            TextButton({ go("history") }) {
+                Text("查看车票与写随记  ›", color = Ink, fontWeight = OpenMedium, fontSize = 13.sp)
+            }
         else if (t.pausedTotal > 0 || t.paused)
-            Text("暂停时间不计入专注", color = AlertRed, fontSize = 12.sp)
+            Text(
+                "暂停时间不计入专注",
+                color = AlertRed,
+                fontSize = 12.sp,
+                fontWeight = OpenMedium,
+                modifier = Modifier.padding(top = 4.dp),
+            )
     }
-    Spacer(Modifier.height(if (smallScreen) 8.dp else 16.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Spacer(Modifier.height(if (smallScreen) 8.dp else 14.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Option("路线图", "沿途探索", I.Map, Modifier.weight(1f)) { go("map") }
         if (done) Option("纪念车票", "保存图片", I.Download, Modifier.weight(1f)) { saveTicket(s.app, t) }
         else Option("环境音", s.sound.title, soundIcon(s.sound), Modifier.weight(1f)) { go("sound") }
@@ -621,14 +824,16 @@ private fun Controls(s: Store, t: Journey, done: Boolean, go: (String) -> Unit) 
     else
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             OutlinedButton(
                 { go("stop") },
                 shape = CircleShape,
-                modifier = Modifier.height(if (smallScreen) 48.dp else 52.dp),
+                border = BorderStroke(1.dp, BorderStrong),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = Tile, contentColor = AlertRed),
+                modifier = Modifier.height(if (smallScreen) 46.dp else 50.dp),
             ) {
-                Text("结束", color = AlertRed, fontSize = 16.sp)
+                Text("结束", color = AlertRed, fontSize = 15.sp, fontWeight = OpenMedium)
             }
             Primary(
                 if (t.paused) "继续" else "暂停",

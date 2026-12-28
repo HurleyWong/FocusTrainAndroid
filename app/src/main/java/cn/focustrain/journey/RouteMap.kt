@@ -63,19 +63,21 @@ private data class Basemap(val image: android.graphics.Bitmap, val projection: P
 @Composable
 fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit = {}) {
     val night = LocalNight.current
-    val accent = Accent
+    val accent = BrandBlue
     val alertRed = AlertRed
     val ink = Ink
     val muted = Muted
     val labelColor = Tile
+    val labelStroke = BorderStrong
     val r = s.route
     val track = r.track
     if (track == null) {
-        Box(Modifier.fillMaxSize().background(SoftBlue), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(Open.surface), contentAlignment = Alignment.Center) {
             Text(
                 if (s.planning) "正在规划路线…"
                 else if (r.train == null) "暂无直达车次，请换站" else "铁路未连通，请换站或车次",
-                color = Ink,
+                color = Muted,
+                fontSize = 14.sp,
             )
         }
         return
@@ -236,7 +238,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
                 }
         else Modifier
     val marker = pos(vehicle)
-    val water = if (night) Color(0xFF122537) else Color(0xFFB8DDF6)
+    val water = if (night) Color(0xFF101318) else Color(0xFFDCEBF7)
     Box(
         Modifier.fillMaxSize()
             .background(water)
@@ -286,10 +288,10 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
             val stroke = Stroke(4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
             drawPath(
                 shape,
-                if (night) Color(0xFF102235) else Color.White,
+                if (night) Color(0xFF0E1014) else Color.White,
                 style = Stroke(8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
-            drawPath(shape, if (night) Color(0xff719CBE) else Color(0xff73b1e6), style = stroke)
+            drawPath(shape, if (night) Color(0xFF4F6680) else Color(0xFF9AC5F0), style = stroke)
             drawPath(completed, accent, style = stroke)
             val used = mutableListOf<android.graphics.RectF>()
             val paddingTop = if (full) 0f else 1.dp.toPx()
@@ -393,11 +395,16 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
                     )
                 }
                 drawIntoCanvas {
-                    paint.style = Paint.Style.FILL
                     if (primary) {
+                        paint.style = Paint.Style.FILL
                         paint.color = labelColor.toArgb()
                         it.nativeCanvas.drawRoundRect(box, 9.dp.toPx(), 9.dp.toPx(), paint)
+                        paint.style = Paint.Style.STROKE
+                        paint.strokeWidth = 1.dp.toPx()
+                        paint.color = labelStroke.toArgb()
+                        it.nativeCanvas.drawRoundRect(box, 9.dp.toPx(), 9.dp.toPx(), paint)
                     }
+                    paint.style = Paint.Style.FILL
                     paint.color = if (primary) ink.toArgb() else muted.toArgb()
                     it.nativeCanvas.drawText(name, x, y + 4.dp.toPx(), paint)
                 }
@@ -423,40 +430,41 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
                     }
                     .size(34.dp)
                     .clip(CircleShape)
-                    .background(Accent)
-                    .border(2.dp, Color.White, CircleShape),
+                    .background(Ink)
+                    .border(2.dp, Tile, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     I.Train,
                     "当前位置",
-                    Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    Modifier.size(18.dp),
+                    tint = OnInk,
                 )
             }
         }
         if (full)
             Column(
                 Modifier.align(Alignment.CenterEnd)
-                    .padding(8.dp)
-                    .clip(Round)
-                    .background(Paper.copy(.94f))
+                    .padding(10.dp)
+                    .clip(RadiusXl)
+                    .background(Open.glass, RadiusXl)
+                    .border(1.dp, BorderStrong, RadiusXl)
             ) {
-                IconButton({ changeCamera(origin, Offset.Zero, 1.5f, false) }) { Icon(I.Add, "放大") }
+                IconButton({ changeCamera(origin, Offset.Zero, 1.5f, false) }) { Icon(I.Add, "放大", tint = Ink) }
                 IconButton({ changeCamera(origin, Offset.Zero, 1f / 1.5f, false) }) {
-                    Icon(I.Remove, "缩小")
+                    Icon(I.Remove, "缩小", tint = Ink)
                 }
                 IconButton({
                     camera = Camera()
                     follow = false
                 }) {
-                    Icon(I.ZoomOutMap, "全程")
+                    Icon(I.ZoomOutMap, "全程", tint = Ink)
                 }
                 IconButton({
                     camera = Camera(min(3f, maxZoom))
                     follow = true
                 }) {
-                    Icon(I.MyLocation, "跟随列车")
+                    Icon(I.MyLocation, "跟随列车", tint = Ink)
                 }
             }
     }
@@ -482,7 +490,7 @@ private fun rasterize(
             android.graphics.Bitmap.Config.ARGB_8888,
         )
     val nc = android.graphics.Canvas(bitmap)
-    val water = if (night) 0xFF122537.toInt() else 0xFFB8DDF6.toInt()
+    val water = if (night) 0xFF101318.toInt() else 0xFFDCEBF7.toInt()
     nc.drawColor(water)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     val m = Matrix()
@@ -494,7 +502,7 @@ private fun rasterize(
     nc.concat(m)
     terrain.forEachIndexed { i, path ->
         paint.style = if (i == 2) Paint.Style.STROKE else Paint.Style.FILL
-        paint.color = if (i != 0) water else if (night) 0xFF273C50.toInt() else 0xffe8efdf.toInt()
+        paint.color = if (i != 0) water else if (night) 0xFF1E2228.toInt() else 0xFFEDF1EA.toInt()
         paint.strokeWidth = ((1.6f * densityPx) / unit.coerceAtLeast(.001)).toFloat()
         nc.drawPath(path, paint)
     }

@@ -17,8 +17,7 @@ import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
-import java.time.*
-import kotlinx.coroutines.*
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun Wallet(s: Store, stats: Progress, depart: () -> Unit) {
@@ -32,13 +31,22 @@ fun Wallet(s: Store, stats: Progress, depart: () -> Unit) {
     if (entry != null) {
         var note by rememberSaveable(entry.start) { mutableStateOf(entry.note) }
         AlertDialog(
-            { noteId = null },
-            title = { Text("旅途随记") },
+            onDismissRequest = { noteId = null },
+            containerColor = Tile,
+            shape = Round,
+            title = {
+                Text(
+                    "旅途随记",
+                    fontSize = 18.sp,
+                    fontWeight = OpenSemiBold,
+                    letterSpacing = (-0.3).sp,
+                )
+            },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(
                         entry.route.label + "  ·  " + entry.purpose.title,
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         color = Muted,
                     )
                     Spacer(Modifier.height(12.dp))
@@ -48,9 +56,9 @@ fun Wallet(s: Store, stats: Progress, depart: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 3,
                         maxLines = 6,
-                        shape = Round,
-                        placeholder = { Text("这趟旅程里，你做了什么？") },
-                        supportingText = { Text("${note.length} / 200") },
+                        shape = RadiusLg,
+                        placeholder = { Text("这趟旅程里，你做了什么？", color = Faint) },
+                        supportingText = { Text("${note.length} / 200", color = Muted) },
                     )
                 }
             },
@@ -59,20 +67,22 @@ fun Wallet(s: Store, stats: Progress, depart: () -> Unit) {
                     s.annotate(entry.start, note)
                     noteId = null
                 }) {
-                    Text("保存")
+                    Text("保存", color = Ink, fontWeight = OpenSemiBold)
                 }
             },
-            dismissButton = { TextButton({ noteId = null }) { Text("取消") } },
+            dismissButton = {
+                TextButton({ noteId = null }) { Text("取消", color = Muted) }
+            },
         )
     }
     Box(Modifier.fillMaxSize().background(Paper), contentAlignment = Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 620.dp).fillMaxSize().padding(horizontal = 18.dp)) {
+        Column(Modifier.widthIn(max = 620.dp).fillMaxSize().padding(horizontal = 16.dp)) {
             Row(
                 Modifier.padding(vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SelectPill("到站  ${stats.arrived.size}", !returned) { returned = false }
-                SelectPill("退票  ${s.history.size-stats.arrived.size}", returned) { returned = true }
+                SelectPill("退票  ${s.history.size - stats.arrived.size}", returned) { returned = true }
             }
             if (rows.isEmpty())
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -81,39 +91,55 @@ fun Wallet(s: Store, stats: Progress, depart: () -> Unit) {
                         modifier = Modifier.verticalScroll(rememberScrollState()).padding(12.dp),
                     ) {
                         Box(
-                            Modifier.size(90.dp).background(SoftBlue, CircleShape),
+                            Modifier.size(84.dp)
+                                .background(Open.surface, CircleShape)
+                                .border(1.dp, Rule, CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 I.ConfirmationNumber,
                                 null,
-                                Modifier.size(42.dp).rotate(-12f),
-                                tint = Accent,
+                                Modifier.size(36.dp).rotate(-10f),
+                                tint = Ink,
                             )
                         }
-                        Spacer(Modifier.height(22.dp))
+                        Spacer(Modifier.height(20.dp))
                         Text(
                             if (returned) "暂时没有退票" else "第一张车票，等你到站",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 21.sp,
+                            fontWeight = OpenSemiBold,
+                            letterSpacing = (-0.3).sp,
+                            fontSize = 19.sp,
+                            color = Ink,
                         )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(6.dp))
                         Text(
-                            if (returned) "提前结束的行程会保存在这里，不计入专注统计。" else "每完成一次专注，都会得到一张可以保存的纪念票。",
+                            if (returned) "提前结束的行程会保存在这里，不计入专注统计。"
+                            else "每完成一次专注，都会得到一张盖有专属城市印章的纪念票。",
                             color = Muted,
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,
                         )
-                        Spacer(Modifier.height(24.dp))
-                        Button(depart) { Text(if (s.active == null) "去规划旅程" else "返回旅程") }
+                        Spacer(Modifier.height(22.dp))
+                        Button(
+                            onClick = depart,
+                            shape = CircleShape,
+                            colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = OnInk),
+                            elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
+                        ) {
+                            Text(
+                                if (s.active == null) "去规划旅程" else "返回旅程",
+                                fontWeight = OpenMedium,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            )
+                        }
                     }
                 }
             else
                 key(returned) {
                     LazyColumn(
                         Modifier.fillMaxWidth(),
-                        contentPadding = PaddingValues(bottom = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(rows, key = { it.start }) { t ->
                             val r = t.route
@@ -123,112 +149,198 @@ fun Wallet(s: Store, stats: Progress, depart: () -> Unit) {
                                     t.delay > 0 -> "晚点抵达"
                                     else -> "准时到站"
                                 }
-                            Column(Modifier.fillMaxWidth().clip(Round).background(Tile)) {
+                            val tone =
+                                when {
+                                    t.cancelled -> OpenBadgeTone.DANGER
+                                    t.delay > 0 -> OpenBadgeTone.WARNING
+                                    else -> OpenBadgeTone.SUCCESS
+                                }
+                            val stampDate =
+                                (t.creditDate ?: localDay(t.end)).format(
+                                    DateTimeFormatter.ofPattern("yy.MM.dd")
+                                )
+                            Column(Modifier.fillMaxWidth().openCard(Round)) {
+                                // Clean OpenUI ticket header strip
                                 Row(
                                     Modifier.fillMaxWidth()
-                                        .background(if (returned) Rule.copy(.6f) else SoftBlue)
-                                        .padding(16.dp, 11.dp),
+                                        .background(Open.surface)
+                                        .padding(horizontal = 16.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Icon(I.Train, null, Modifier.size(19.dp), tint = Accent)
+                                    Icon(I.Train, null, Modifier.size(16.dp), tint = Ink)
                                     Text(
-                                        "  " +
-                                            r.number.ifBlank { "历史旅程" } +
-                                            "   ·   " +
-                                            t.purpose.title,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Accent,
+                                        "  " + r.number.ifBlank { "历史旅程" },
+                                        fontSize = 13.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = OpenSemiBold,
+                                        color = Ink,
+                                    )
+                                    Text(
+                                        "  ·  " + t.purpose.title,
+                                        fontSize = 13.sp,
+                                        fontWeight = OpenMedium,
+                                        color = Muted,
                                         modifier = Modifier.weight(1f),
                                     )
-                                    Text(
-                                        status,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 13.sp,
-                                        color = if (t.cancelled || t.delay > 0) AlertRed else Accent,
-                                    )
+                                    OpenBadge(status, tone)
                                 }
+                                HorizontalDivider(thickness = 1.dp, color = Rule)
+                                // Route stations row
                                 Row(
-                                    Modifier.padding(17.dp, 16.dp),
+                                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text(
-                                        r.a.name,
-                                        Modifier.weight(1f),
-                                        fontSize = 21.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                    Icon(
-                                        Icons.AutoMirrored.Rounded.TrendingFlat,
-                                        null,
-                                        tint = Accent,
-                                    )
-                                    Text(
-                                        r.b.name,
-                                        Modifier.weight(1f),
-                                        textAlign = TextAlign.End,
-                                        fontSize = 21.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                }
-                                Column(Modifier.padding(horizontal = 17.dp)) {
-                                    Text(
-                                        if (returned)
-                                            "已专注 " +
-                                                clock(t.elapsed) +
-                                                "  /  计划 " +
-                                                span(t.duration)
-                                        else span(t.duration) + "  ·  " + r.length,
-                                        color = Ink,
-                                        fontSize = 14.sp,
-                                    )
-                                    Text(
-                                        date(t) +
-                                            (if (t.delay > 0) "   ·   暂停 " + clock(t.delay)
-                                            else ""),
-                                        color = Muted,
-                                        fontSize = 12.sp,
-                                        modifier = Modifier.padding(top = 3.dp, bottom = 12.dp),
-                                    )
-                                    if (t.note.isNotBlank())
+                                    Column(Modifier.weight(1f)) {
                                         Text(
-                                            t.note,
-                                            fontSize = 14.sp,
-                                            color = Ink,
-                                            modifier =
-                                                Modifier.fillMaxWidth()
-                                                    .padding(bottom = 12.dp)
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .background(Paper)
-                                                    .padding(12.dp),
+                                            r.a.code,
+                                            fontSize = 11.sp,
+                                            fontFamily = FontFamily.Monospace,
+                                            color = Faint,
+                                            fontWeight = OpenMedium,
                                         )
+                                        Text(
+                                            r.a.name,
+                                            fontSize = 20.sp,
+                                            fontWeight = OpenSemiBold,
+                                            letterSpacing = (-0.4).sp,
+                                            color = Ink,
+                                        )
+                                    }
+                                    Box(
+                                        Modifier.padding(horizontal = 8.dp)
+                                            .size(30.dp)
+                                            .background(Open.surface, CircleShape),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            Icons.AutoMirrored.Rounded.TrendingFlat,
+                                            null,
+                                            Modifier.size(18.dp),
+                                            tint = Muted,
+                                        )
+                                    }
+                                    Column(
+                                        Modifier.weight(1f),
+                                        horizontalAlignment = Alignment.End,
+                                    ) {
+                                        Text(
+                                            r.b.code,
+                                            fontSize = 11.sp,
+                                            fontFamily = FontFamily.Monospace,
+                                            color = Faint,
+                                            fontWeight = OpenMedium,
+                                        )
+                                        Text(
+                                            r.b.name,
+                                            textAlign = TextAlign.End,
+                                            fontSize = 20.sp,
+                                            fontWeight = OpenSemiBold,
+                                            letterSpacing = (-0.4).sp,
+                                            color = Ink,
+                                        )
+                                    }
                                 }
-                                Canvas(Modifier.fillMaxWidth().height(9.dp)) {
+                                // Metadata + miniature bespoke city stamp for arrived tickets
+                                Row(
+                                    Modifier.fillMaxWidth()
+                                        .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            if (returned)
+                                                "已专注 " +
+                                                    clock(t.elapsed) +
+                                                    "  /  计划 " +
+                                                    span(t.duration)
+                                            else span(t.duration) + "  ·  " + r.length,
+                                            color = Ink,
+                                            fontSize = 13.sp,
+                                            fontWeight = OpenMedium,
+                                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                                        )
+                                        Text(
+                                            date(t) +
+                                                (if (t.delay > 0) "  ·  暂停 " + clock(t.delay)
+                                                else ""),
+                                            color = Muted,
+                                            fontSize = 12.sp,
+                                            modifier = Modifier.padding(top = 3.dp),
+                                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                                        )
+                                    }
+                                    if (!returned) {
+                                        CityStampView(
+                                            city = r.b.city,
+                                            province = r.b.province,
+                                            stationCode = r.b.code,
+                                            dateLabel = stampDate,
+                                            size = 62.dp,
+                                            compact = true,
+                                        )
+                                    }
+                                }
+                                if (t.note.isNotBlank())
+                                    Text(
+                                        t.note,
+                                        fontSize = 13.sp,
+                                        lineHeight = 20.sp,
+                                        color = Ink,
+                                        modifier =
+                                            Modifier.fillMaxWidth()
+                                                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                                                .clip(RadiusLg)
+                                                .background(Open.surface, RadiusLg)
+                                                .border(1.dp, Rule, RadiusLg)
+                                                .padding(12.dp),
+                                    )
+                                // Ticket tear perforation line
+                                Canvas(Modifier.fillMaxWidth().height(12.dp)) {
                                     drawLine(
                                         rule,
-                                        androidx.compose.ui.geometry.Offset(0f, center.y),
-                                        androidx.compose.ui.geometry.Offset(size.width, center.y),
+                                        androidx.compose.ui.geometry.Offset(10.dp.toPx(), center.y),
+                                        androidx.compose.ui.geometry.Offset(size.width - 10.dp.toPx(), center.y),
                                         1.dp.toPx(),
                                         pathEffect =
                                             PathEffect.dashPathEffect(
                                                 floatArrayOf(5.dp.toPx(), 4.dp.toPx())
                                             ),
                                     )
-                                    for (x in listOf(0f, size.width)) drawCircle(
-                                        paper,
-                                        8.dp.toPx(),
-                                        androidx.compose.ui.geometry.Offset(x, center.y),
-                                    )
+                                    for (x in listOf(0f, size.width)) {
+                                        drawCircle(
+                                            paper,
+                                            7.dp.toPx(),
+                                            androidx.compose.ui.geometry.Offset(x, center.y),
+                                        )
+                                        drawCircle(
+                                            rule,
+                                            7.dp.toPx(),
+                                            androidx.compose.ui.geometry.Offset(x, center.y),
+                                            style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()),
+                                        )
+                                    }
                                 }
                                 Row(
-                                    Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+                                    Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp),
                                     horizontalArrangement = Arrangement.SpaceAround,
                                 ) {
                                     TextButton({ noteId = t.start }) {
-                                        Text(if (t.note.isBlank()) "写随记" else "编辑随记")
+                                        Text(
+                                            if (t.note.isBlank()) "写随记" else "编辑随记",
+                                            color = Ink,
+                                            fontSize = 13.sp,
+                                            fontWeight = OpenMedium,
+                                        )
                                     }
                                     if (!returned)
-                                        TextButton({ saveTicket(context, t) }) { Text("保存车票") }
+                                        TextButton({ saveTicket(context, t) }) {
+                                            Text(
+                                                "保存车票",
+                                                color = Ink,
+                                                fontSize = 13.sp,
+                                                fontWeight = OpenMedium,
+                                            )
+                                        }
                                     if (s.active == null)
                                         TextButton({
                                             s.choosePurpose(t.purpose)
@@ -239,7 +351,12 @@ fun Wallet(s: Store, stats: Progress, depart: () -> Unit) {
                                             )
                                             depart()
                                         }) {
-                                            Text("再走一次")
+                                            Text(
+                                                "再走一次",
+                                                color = Ink,
+                                                fontSize = 13.sp,
+                                                fontWeight = OpenMedium,
+                                            )
                                         }
                                 }
                             }

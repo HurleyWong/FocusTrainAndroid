@@ -23,12 +23,63 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 
-internal val Blue = Color(0xFF279BEA)
-internal val Violet = Color(0xFF8665DF)
-internal val Coral = Color(0xFFE95A68)
-internal val Teal = Color(0xFF23B897)
-internal val Gold = Color(0xFFF29B39)
-private val colors = listOf(Blue, Teal, Violet, Gold, Coral)
+internal val Blue = Color(0xFF0285FF)
+internal val Violet = Color(0xFF7C3AED)
+internal val Coral = Color(0xFFDC2626)
+internal val Teal = Color(0xFF0D9488)
+internal val Gold = Color(0xFFD97706)
+
+enum class OpenBadgeTone {
+    NEUTRAL,
+    INFO,
+    SUCCESS,
+    WARNING,
+    DANGER,
+    PURPLE,
+    PINK,
+}
+
+/** OpenUI pill badge: crisp 12sp weight-560 ink on subtle soft semantic tint. */
+@Composable
+fun OpenBadge(
+    text: String,
+    tone: OpenBadgeTone = OpenBadgeTone.NEUTRAL,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+) {
+    val t = Open
+    val (fg, bg) =
+        when (tone) {
+            OpenBadgeTone.NEUTRAL -> t.ink to t.surface
+            OpenBadgeTone.INFO -> t.brand to t.brandSoft
+            OpenBadgeTone.SUCCESS -> t.success to t.successSoft
+            OpenBadgeTone.WARNING -> t.warning to t.warningSoft
+            OpenBadgeTone.DANGER -> t.danger to t.dangerSoft
+            OpenBadgeTone.PURPLE -> t.purple to t.purpleSoft
+            OpenBadgeTone.PINK -> t.pink to t.pinkSoft
+        }
+    Row(
+        modifier
+            .background(bg, CircleShape)
+            .defaultMinSize(minHeight = 24.dp)
+            .padding(horizontal = 9.dp, vertical = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) Icon(icon, null, Modifier.size(13.dp), tint = fg)
+        Text(
+            text,
+            color = fg,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            fontWeight = OpenMedium,
+            letterSpacing = (-0.12).sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+        )
+    }
+}
 
 @Composable
 fun Toolbar(
@@ -38,61 +89,66 @@ fun Toolbar(
     onTitle: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    Row(
-        Modifier.fillMaxWidth()
-            .background(Tile)
-            .statusBarsPadding()
-            .heightIn(min = if (smallScreen) 54.dp else 62.dp)
-            .padding(start = if (back == null) 16.dp else 4.dp, end = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (back != null) IconButton(back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "返回") }
+    Column(Modifier.fillMaxWidth().background(Tile)) {
         Row(
-            Modifier.weight(1f)
-                .then(if (onTitle != null) Modifier.clickable(onClick = onTitle) else Modifier)
-                .padding(vertical = 5.dp),
+            Modifier.fillMaxWidth()
+                .statusBarsPadding()
+                .heightIn(min = if (smallScreen) 52.dp else 58.dp)
+                .padding(start = if (back == null) 16.dp else 4.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (subtitle.isNotEmpty()) {
-                Box(
-                    Modifier.size(40.dp)
-                        .background(
-                            Brush.linearGradient(listOf(Color(0xFF56C1FA), Color(0xFF1483D2))),
-                            CircleShape,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(I.Train, null, tint = Color.White)
+            if (back != null)
+                IconButton(back) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, "返回", tint = Ink)
                 }
-            }
-            Column(
-                Modifier.padding(start = if (back != null || subtitle.isNotEmpty()) 12.dp else 0.dp)
+            Row(
+                Modifier.weight(1f)
+                    .then(if (onTitle != null) Modifier.clickable(onClick = onTitle) else Modifier)
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    title,
-                    fontSize = 20.sp,
-                    lineHeight = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (subtitle.isNotEmpty())
+                if (subtitle.isNotEmpty()) {
+                    Box(
+                        Modifier.size(36.dp).background(Ink, RadiusMd),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(I.Train, null, Modifier.size(20.dp), tint = OnInk)
+                    }
+                }
+                Column(
+                    Modifier.padding(start = if (back != null || subtitle.isNotEmpty()) 11.dp else 0.dp)
+                ) {
                     Text(
-                        subtitle,
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                        color = Accent,
+                        title,
+                        fontSize = 19.sp,
+                        lineHeight = 23.sp,
+                        fontWeight = OpenSemiBold,
+                        letterSpacing = (-0.4).sp,
+                        color = Ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    if (subtitle.isNotEmpty())
+                        Text(
+                            subtitle,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            fontWeight = OpenMedium,
+                            color = Muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                        )
+                }
             }
+            actions()
         }
-        actions()
+        HorizontalDivider(thickness = 1.dp, color = Rule)
     }
 }
 
 @Composable
-fun Deck(index: Int, go: (Int) -> Unit) {
+fun Deck(index: Int, updateBadge: Boolean = false, go: (Int) -> Unit) {
     val tabs = listOf("出发", "足迹", "票夹", "设置")
     val icons =
         listOf(
@@ -102,17 +158,19 @@ fun Deck(index: Int, go: (Int) -> Unit) {
             Icons.Outlined.Settings,
         )
     val active = listOf(I.Train, I.Insights, I.ConfirmationNumber, I.Settings)
+    val t = Open
     Box(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         BoxWithConstraints(
             Modifier.widthIn(max = 510.dp)
                 .fillMaxWidth()
-                .shadow(5.dp, CircleShape)
-                .background(Tile, CircleShape)
+                .shadow(2.dp, CircleShape, ambientColor = Color.Black.copy(0.08f), spotColor = Color.Black.copy(0.10f))
+                .background(t.canvas, CircleShape)
+                .border(1.dp, t.borderStrong, CircleShape)
                 .padding(4.dp)
-                .height(if (smallScreen) 50.dp else 56.dp)
+                .height(if (smallScreen) 48.dp else 54.dp)
         ) {
             val slot = maxWidth / tabs.size
             val x by animateDpAsState(slot * index, label = "tab")
@@ -120,13 +178,14 @@ fun Deck(index: Int, go: (Int) -> Unit) {
                 Modifier.offset { IntOffset(x.roundToPx(), 0) }
                     .width(slot)
                     .fillMaxHeight()
-                    .background(SoftBlue, CircleShape)
+                    .background(t.surfaceStrong, CircleShape)
+                    .border(1.dp, t.border, CircleShape)
             )
             Row(Modifier.fillMaxSize().selectableGroup()) {
                 tabs.forEachIndexed { i, title ->
                     val chosen = i == index
                     val tint by
-                        animateColorAsState(if (chosen) Accent else Muted, label = "tab color")
+                        animateColorAsState(if (chosen) t.ink else t.muted, label = "tab color")
                     Column(
                         Modifier.weight(1f).fillMaxHeight().clip(CircleShape).selectable(
                             chosen,
@@ -137,18 +196,29 @@ fun Deck(index: Int, go: (Int) -> Unit) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Icon(
-                            if (chosen) active[i] else icons[i],
-                            null,
-                            Modifier.size(25.dp),
-                            tint = tint,
-                        )
+                        Box(contentAlignment = Alignment.TopEnd) {
+                            Icon(
+                                if (chosen) active[i] else icons[i],
+                                null,
+                                Modifier.size(21.dp),
+                                tint = tint,
+                            )
+                            if (i == 3 && updateBadge) {
+                                Box(
+                                    Modifier.offset(x = 3.dp, y = (-1).dp)
+                                        .size(7.dp)
+                                        .background(t.brand, CircleShape)
+                                        .border(1.dp, t.canvas, CircleShape)
+                                )
+                            }
+                        }
                         Text(
                             title,
-                            fontSize = 12.sp,
-                            lineHeight = 17.sp,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp,
                             color = tint,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = if (chosen) OpenSemiBold else OpenMedium,
+                            letterSpacing = (-0.1).sp,
                         )
                     }
                 }
@@ -159,23 +229,24 @@ fun Deck(index: Int, go: (Int) -> Unit) {
 
 @Composable
 fun Group(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(Round).background(Tile), content = content)
+    Column(Modifier.fillMaxWidth().openCard(Round), content = content)
 }
 
 @Composable
 fun SectionTitle(text: String) {
     Text(
         text,
-        color = Accent,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 14.dp, top = 14.dp, bottom = 8.dp),
+        color = Muted,
+        fontSize = 12.sp,
+        fontWeight = OpenMedium,
+        letterSpacing = 0.35.sp,
+        modifier = Modifier.padding(start = 6.dp, top = 16.dp, bottom = 8.dp),
     )
 }
 
 @Composable
 fun Separator() =
-    HorizontalDivider(Modifier.padding(start = 60.dp), thickness = Dp.Hairline, color = Rule)
+    HorizontalDivider(Modifier.padding(start = 58.dp), thickness = 1.dp, color = Rule)
 
 @Composable
 fun ActionCell(
@@ -184,8 +255,12 @@ fun ActionCell(
     tint: Color,
     value: String = "",
     chosen: Boolean? = null,
+    badgeTone: OpenBadgeTone? = null,
     tap: () -> Unit,
 ) {
+    val night = LocalNight.current
+    val softBg = tint.copy(alpha = if (night) 0.20f else 0.12f)
+    val iconTint = if (night) lerp(tint, Color.White, 0.28f) else tint
     Row(
         Modifier.fillMaxWidth()
             .then(
@@ -197,17 +272,48 @@ fun ActionCell(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(32.dp).background(tint, RoundedCornerShape(10.dp)),
+            Modifier.size(32.dp).background(softBg, RadiusMd),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, Modifier.size(21.dp), tint = Color.White)
+            Icon(icon, null, Modifier.size(18.dp), tint = iconTint)
         }
-        Text(title, fontSize = 16.sp, modifier = Modifier.weight(1f).padding(horizontal = 13.dp))
-        if (value.isNotEmpty()) Text(value, color = Muted, fontSize = 15.sp)
+        Text(
+            title,
+            fontSize = 15.sp,
+            fontWeight = OpenMedium,
+            letterSpacing = (-0.15).sp,
+            color = Ink,
+            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+        )
+        if (value.isNotEmpty()) {
+            if (badgeTone != null) {
+                OpenBadge(value, badgeTone, modifier = Modifier.padding(end = 4.dp))
+            } else {
+                Text(
+                    value,
+                    color = Muted,
+                    fontSize = 14.sp,
+                    fontWeight = OpenNormal,
+                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                )
+            }
+        }
         if (chosen == null)
-            Icon(I.ChevronRight, null, Modifier.size(21.dp), tint = Muted.copy(alpha = .65f))
-        else RadioButton(chosen, null)
+            Icon(I.ChevronRight, null, Modifier.size(19.dp), tint = Faint)
+        else OpenRadioDot(chosen)
     }
+}
+
+@Composable
+private fun OpenRadioDot(selected: Boolean) {
+    Box(
+        Modifier.size(20.dp)
+            .border(
+                width = if (selected) 6.dp else 1.5.dp,
+                color = if (selected) Ink else BorderStrong,
+                shape = CircleShape,
+            )
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -217,16 +323,19 @@ fun SlideSheet(title: String, close: () -> Unit, content: @Composable ColumnScop
         onDismissRequest = close,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Tile,
-        dragHandle = { BottomSheetDefaults.DragHandle(color = Rule) },
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        dragHandle = { BottomSheetDefaults.DragHandle(color = BorderStrong, width = 36.dp) },
     ) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 18.dp)
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 22.dp)
         ) {
             Text(
                 title,
-                fontSize = 21.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 18.dp, bottom = 8.dp),
+                fontSize = 19.sp,
+                fontWeight = OpenSemiBold,
+                letterSpacing = (-0.35).sp,
+                color = Ink,
+                modifier = Modifier.padding(horizontal = 18.dp).padding(bottom = 8.dp),
             )
             content()
         }
@@ -242,42 +351,77 @@ fun CityCell(
     last: Boolean,
     tap: () -> Unit,
 ) {
-    val top = if (first) 17.dp else 0.dp
-    val bottom = if (last) 17.dp else 0.dp
-    val tone = colors[city.name.hashCode().mod(colors.size)]
-    Row(
+    val night = LocalNight.current
+    val spec = cityStampSpec(city.name)
+    val stampColor = spec.ink.color(night)
+    val top = if (first) 16.dp else 0.dp
+    val bottom = if (last) 16.dp else 0.dp
+    val shape = RoundedCornerShape(top, top, bottom, bottom)
+    Column(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(top, top, bottom, bottom))
-            .background(Tile)
-            .clickable(onClick = tap)
-            .padding(horizontal = 14.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .clip(shape)
+            .background(Tile, shape)
+            .border(1.dp, Rule, shape)
     ) {
-        Box(
-            Modifier.size(44.dp)
-                .background(
-                    Brush.verticalGradient(listOf(lerp(tone, Color.White, .3f), tone)),
-                    CircleShape,
-                ),
-            contentAlignment = Alignment.Center,
+        Row(
+            Modifier.fillMaxWidth()
+                .clickable(onClick = tap)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                city.name.take(1),
-                fontSize = 21.sp,
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
+            Box(
+                Modifier.size(40.dp)
+                    .background(stampColor.copy(alpha = if (night) 0.20f else 0.10f), CircleShape)
+                    .border(1.dp, stampColor.copy(alpha = 0.45f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    city.name.take(1),
+                    fontSize = 17.sp,
+                    color = stampColor,
+                    fontWeight = OpenSemiBold,
+                )
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        city.name,
+                        fontSize = 15.sp,
+                        fontWeight = OpenSemiBold,
+                        letterSpacing = (-0.2).sp,
+                        color = Ink,
+                    )
+                    Text(
+                        spec.epithet,
+                        fontSize = 11.sp,
+                        fontWeight = OpenMedium,
+                        color = stampColor,
+                        modifier =
+                            Modifier.background(
+                                    stampColor.copy(alpha = if (night) 0.18f else 0.10f),
+                                    CircleShape,
+                                )
+                                .padding(horizontal = 6.dp, vertical = 1.dp),
+                    )
+                }
+                Text(
+                    role + " · " + stations.joinToString("、"),
+                    fontSize = 13.sp,
+                    color = Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                Icons.AutoMirrored.Rounded.OpenInNew,
+                "小红书搜索" + city.keyword,
+                Modifier.size(17.dp),
+                tint = Muted,
             )
         }
-        Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
-            Text(city.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Text(role + " · " + stations.joinToString("、"), fontSize = 14.sp, color = Muted)
-        }
-        Icon(
-            Icons.AutoMirrored.Rounded.OpenInNew,
-            "小红书搜索" + city.keyword,
-            Modifier.size(19.dp),
-            tint = Accent,
-        )
     }
 }
 
@@ -286,16 +430,18 @@ fun SearchBox(query: String, hint: String, change: (String) -> Unit) {
     BasicTextField(
         query,
         change,
-        Modifier.fillMaxWidth().background(Tile, CircleShape),
+        Modifier.fillMaxWidth()
+            .background(Tile, CircleShape)
+            .border(1.dp, BorderStrong, CircleShape),
         singleLine = true,
-        textStyle = LocalTextStyle.current.copy(color = Ink, fontSize = 16.sp),
-        cursorBrush = SolidColor(Accent),
+        textStyle = LocalTextStyle.current.copy(color = Ink, fontSize = 15.sp),
+        cursorBrush = SolidColor(Ink),
         decorationBox = { inner ->
             Row(
-                Modifier.heightIn(min = 48.dp).padding(start = 14.dp),
+                Modifier.heightIn(min = 44.dp).padding(start = 14.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(I.Search, null, tint = Muted)
+                Icon(I.Search, null, Modifier.size(19.dp), tint = Muted)
                 Box(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                     if (query.isEmpty())
                         Text(
@@ -308,7 +454,9 @@ fun SearchBox(query: String, hint: String, change: (String) -> Unit) {
                     inner()
                 }
                 if (query.isNotEmpty())
-                    IconButton({ change("") }) { Icon(I.Cancel, "清空", tint = Muted) }
+                    IconButton({ change("") }) {
+                        Icon(I.Cancel, "清空", Modifier.size(18.dp), tint = Muted)
+                    }
             }
         },
     )

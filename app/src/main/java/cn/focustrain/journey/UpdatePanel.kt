@@ -16,17 +16,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import androidx.core.net.toUri
 import kotlinx.coroutines.launch
 
 private fun sizeLabel(value: Long) =
-    if (value in 1..1048575) "${(value+1023)/1024} KB" else "%.1f MB".format(value / 1048576.0)
+    if (value in 1..1048575) "${(value + 1023) / 1024} KB" else "%.1f MB".format(value / 1048576.0)
 
 private fun rateLabel(value: Long) =
-    if (value >= 1048576) sizeLabel(value) + "/s" else "${value/1024} KB/s"
+    if (value >= 1048576) sizeLabel(value) + "/s" else "${value / 1024} KB/s"
 
 @Composable
 internal fun UpdatePanel(updates: AppUpdates) {
@@ -72,12 +71,18 @@ internal fun UpdatePanel(updates: AppUpdates) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
-                    Modifier.size(64.dp).background(SoftBlue, CircleShape),
+                    Modifier.size(58.dp)
+                        .background(Open.surface, CircleShape)
+                        .border(1.dp, Rule, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     when {
                         checking || busy ->
-                            CircularProgressIndicator(Modifier.size(34.dp), strokeWidth = 3.dp)
+                            CircularProgressIndicator(
+                                Modifier.size(28.dp),
+                                strokeWidth = 2.5.dp,
+                                color = Ink,
+                            )
                         else ->
                             Icon(
                                 when {
@@ -87,19 +92,31 @@ internal fun UpdatePanel(updates: AppUpdates) {
                                     else -> I.SystemUpdate
                                 },
                                 null,
-                                tint = Accent,
-                                modifier = Modifier.size(35.dp),
+                                tint =
+                                    when {
+                                        ready || state == UpdateState.CURRENT -> Open.success
+                                        state == UpdateState.ERROR -> AlertRed
+                                        else -> Ink
+                                    },
+                                modifier = Modifier.size(30.dp),
                             )
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                Text(status, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    status,
+                    fontSize = 19.sp,
+                    fontWeight = OpenSemiBold,
+                    letterSpacing = (-0.3).sp,
+                    color = Ink,
+                )
                 Text(
                     if (r == null) "当前版本  v${updates.current}"
-                    else "v${updates.current}  →  v${r.version}    ·    ${sizeLabel(r.bytes)}",
-                    fontSize = 14.sp,
+                    else "v${updates.current}  →  v${r.version}  ·  ${sizeLabel(r.bytes)}",
+                    fontSize = 13.sp,
                     color = Muted,
                     modifier = Modifier.padding(top = 5.dp),
+                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                 )
                 if (
                     r != null &&
@@ -110,8 +127,11 @@ internal fun UpdatePanel(updates: AppUpdates) {
                     Spacer(Modifier.height(16.dp))
                     LinearProgressIndicator(
                         progress = { updates.downloaded.toFloat() / r.bytes },
-                        modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
-                        trackColor = SoftBlue,
+                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
+                        color = Ink,
+                        trackColor = SurfaceStrong,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {},
                     )
                     Row(
                         Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -120,16 +140,23 @@ internal fun UpdatePanel(updates: AppUpdates) {
                         Text(
                             sizeLabel(updates.downloaded) + " / " + sizeLabel(r.bytes),
                             color = Muted,
-                            fontSize = 13.sp,
+                            fontSize = 12.sp,
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                         )
                         if (state == UpdateState.DOWNLOADING && updates.speed > 0)
-                            Text(rateLabel(updates.speed), color = Accent, fontSize = 13.sp)
+                            Text(
+                                rateLabel(updates.speed),
+                                color = Ink,
+                                fontWeight = OpenMedium,
+                                fontSize = 12.sp,
+                                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                            )
                     }
                 }
                 if (updates.message.isNotEmpty())
                     Text(
                         updates.message,
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         textAlign = TextAlign.Center,
                         color = if (state == UpdateState.ERROR) AlertRed else Muted,
                         modifier = Modifier.padding(top = 10.dp),
@@ -138,8 +165,13 @@ internal fun UpdatePanel(updates: AppUpdates) {
                     Spacer(Modifier.height(16.dp))
                     when {
                         active ->
-                            OutlinedButton(updates::pause, Modifier.fillMaxWidth().height(48.dp)) {
-                                Text("暂停下载")
+                            OutlinedButton(
+                                updates::pause,
+                                Modifier.fillMaxWidth().height(46.dp),
+                                shape = CircleShape,
+                                border = BorderStroke(1.dp, BorderStrong),
+                            ) {
+                                Text("暂停下载", color = Ink, fontWeight = OpenMedium)
                             }
                         ready ->
                             Primary("安装更新", I.InstallMobile) {
@@ -186,17 +218,33 @@ internal fun UpdatePanel(updates: AppUpdates) {
                                 updates.check()
                             }
                     }
+                    if (state == UpdateState.ERROR) {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(
+                            updates::retryOtherRoute,
+                            Modifier.fillMaxWidth().height(44.dp),
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, BorderStrong),
+                        ) {
+                            Text(
+                                if (updates.mirror) "切换 GitHub 直连重试" else "使用镜像加速重试",
+                                color = Ink,
+                                fontSize = 14.sp,
+                                fontWeight = OpenMedium,
+                            )
+                        }
+                    }
                 }
             }
         }
         if (!ready && !busy) {
             SectionTitle(if (active) "切换下载线路" else "更新线路")
             Group {
-                ActionCell("GitHub 直连", I.Public, Blue, chosen = !updates.mirror) {
+                ActionCell("GitHub 直连", I.Public, Open.brand, chosen = !updates.mirror) {
                     updates.select(false)
                 }
                 Separator()
-                ActionCell("镜像加速", I.Bolt, Violet, "gh-proxy.com", chosen = updates.mirror) {
+                ActionCell("镜像加速", I.Bolt, Open.purple, "gh-proxy.com", chosen = updates.mirror) {
                     updates.select(true)
                 }
             }
@@ -211,14 +259,22 @@ internal fun UpdatePanel(updates: AppUpdates) {
             }
         Text(
             help,
-            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            fontSize = 13.sp,
-            lineHeight = 20.sp,
+            Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+            fontSize = 12.sp,
+            lineHeight = 19.sp,
             color = Muted,
         )
         if (r != null && r.notes.isNotBlank()) {
             SectionTitle("更新内容")
-            Group { Text(r.notes, Modifier.padding(16.dp), fontSize = 15.sp, lineHeight = 24.sp) }
+            Group {
+                Text(
+                    r.notes,
+                    Modifier.padding(16.dp),
+                    fontSize = 14.sp,
+                    lineHeight = 22.sp,
+                    color = Ink,
+                )
+            }
         }
         Row(
             Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -230,7 +286,7 @@ internal fun UpdatePanel(updates: AppUpdates) {
                         Toast.makeText(context, "请安装浏览器查看发布记录。", Toast.LENGTH_SHORT).show()
                     }
             }) {
-                Text("GitHub 发布记录")
+                Text("GitHub 发布记录", color = Muted, fontWeight = OpenMedium)
             }
             if (r != null && !busy && !active && !checking) {
                 if (
@@ -239,8 +295,10 @@ internal fun UpdatePanel(updates: AppUpdates) {
                         state == UpdateState.PAUSED ||
                         state == UpdateState.ERROR
                 )
-                    TextButton({ updates.clear() }) { Text("清除下载", color = AlertRed) }
-                else TextButton({ updates.check() }) { Text("重新检查") }
+                    TextButton({ updates.clear() }) {
+                        Text("清除下载", color = AlertRed, fontWeight = OpenMedium)
+                    }
+                else TextButton({ updates.check() }) { Text("重新检查", color = Ink, fontWeight = OpenMedium) }
             }
         }
     }

@@ -56,8 +56,16 @@ internal class AppUpdates(private val app: Application) {
     var speed by mutableLongStateOf(0)
         private set
 
+    private var dismissedVersion by mutableStateOf(prefs.getString("dismissed", "").orEmpty())
+
     val active
         get() = state == UpdateState.DOWNLOADING || state == UpdateState.WAITING
+
+    val hasUpdate
+        get() = release != null && (state == UpdateState.AVAILABLE || state == UpdateState.READY)
+
+    val showBanner
+        get() = hasUpdate && release?.version != dismissedVersion
 
     val percent
         get() = release?.let { (downloaded * 100 / it.bytes).coerceIn(0, 100).toInt() } ?: 0
@@ -71,9 +79,15 @@ internal class AppUpdates(private val app: Application) {
                 UpdateState.PAUSED -> "已暂停"
                 UpdateState.VERIFYING -> "正在校验"
                 UpdateState.READY -> "待安装"
-                UpdateState.AVAILABLE -> "v" + release?.version
+                UpdateState.AVAILABLE -> "新版本 v" + release?.version
                 else -> "v$current"
             }
+
+    fun dismissBanner() {
+        val v = release?.version ?: return
+        dismissedVersion = v
+        prefs.edit().putString("dismissed", v).apply()
+    }
 
     init {
         val saved =
@@ -115,12 +129,40 @@ internal class AppUpdates(private val app: Application) {
         }
     }
 
+    /** Silent, throttled startup update check: never interrupts or shows error banners when offline. */
+    fun checkQuietly(minIntervalMs: Long = 4L * 60 * 60 * 1000) {
+        if (state != UpdateState.IDLE) return
+        val now = System.currentTimeMillis()
+        val last = prefs.getLong("last_check", 0L)
+        if (now - last < minIntervalMs) return
+        prefs.edit().putLong("last_check", now).apply()
+        val useMirror = mirror
+        checkJob?.cancel()
+        checkJob =
+            scope.launch {
+                val found =
+                    withContext(Dispatchers.IO) {
+                        runCatching { ReleaseNetwork.check(useMirror) }.getOrNull()
+                            ?: if (!useMirror)
+                                runCatching { ReleaseNetwork.check(true) }.getOrNull()
+                            else null
+                    }
+                if (state != UpdateState.IDLE || found == null) return@launch
+                if (newer(found.version, current)) {
+                    if (release != null && release?.sha256 != found.sha256) clear()
+                    release = found
+                    state = UpdateState.AVAILABLE
+                }
+            }
+    }
+
     fun check() {
         if (active || state == UpdateState.VERIFYING) return
         checkJob?.cancel()
         val useMirror = mirror
         message = ""
         state = UpdateState.CHECKING
+        prefs.edit().putLong("last_check", System.currentTimeMillis()).apply()
         checkJob =
             scope.launch {
                 try {
@@ -139,7 +181,7 @@ internal class AppUpdates(private val app: Application) {
                     message =
                         when (e) {
                             is UpdateProblem -> e.message!!
-                            is IOException -> "连接超时或网络不可用，请检查网络或更换线路。"
+                            is IOException -> "连接超时或网络不可用，请检查网络或切换线路重试。"
                             else -> "没有收到有效的版本信息，请稍后重试。"
                         }
                     state = UpdateState.ERROR
@@ -153,8 +195,15 @@ internal class AppUpdates(private val app: Application) {
         prefs.edit().putBoolean("mirror", mirror).apply()
         when {
             active -> download()
-            state == UpdateState.CHECKING || release == null -> check()
+            state == UpdateState.CHECKING || state == UpdateState.ERROR || release == null -> check()
         }
+    }
+
+    fun retryOtherRoute() {
+        if (state == UpdateState.VERIFYING) return
+        mirror = !mirror
+        prefs.edit().putBoolean("mirror", mirror).apply()
+        if (release != null) download() else check()
     }
 
     fun download() {
@@ -277,6 +326,7 @@ internal class AppUpdates(private val app: Application) {
                 Intent(Intent.ACTION_VIEW)
                     .setDataAndType(uri, "application/vnd.android.package-archive")
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             // Only grant the one-time read permission to a system installer.
             val installer =
                 app.packageManager
@@ -284,7 +334,11 @@ internal class AppUpdates(private val app: Application) {
                         intent,
                         PackageManager.MATCH_SYSTEM_ONLY or PackageManager.MATCH_DEFAULT_ONLY,
                     )
-                    .firstOrNull() ?: throw android.content.ActivityNotFoundException()
+                    .firstOrNull()
+                    ?: app.packageManager
+                        .queryIntentActivities(intent, PackageManager.MATCH_SYSTEM_ONLY)
+                        .firstOrNull()
+                    ?: throw android.content.ActivityNotFoundException()
             context.startActivity(intent.setPackage(installer.activityInfo.packageName))
         } catch (e: CancellationException) {
             throw e
