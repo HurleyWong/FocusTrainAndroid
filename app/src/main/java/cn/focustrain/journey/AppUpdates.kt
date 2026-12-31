@@ -105,11 +105,17 @@ internal class AppUpdates(private val app: Application) {
                     .getOrNull()
         if (saved != null && newer(saved.version, current)) {
             release = saved
-            downloaded = app.partialFile(saved).length()
             val id = runCatching { UUID.fromString(prefs.getString("task", null)) }.getOrNull()
-            if (app.packageFile(saved).exists()) {
-                state = UpdateState.VERIFYING
-                scope.launch {
+            // Perform update file existence/size checks off the main thread to keep cold start snappy.
+            scope.launch {
+                val (partialSize, hasPkg) =
+                    withContext(Dispatchers.IO) {
+                        app.partialFile(saved).length() to app.packageFile(saved).exists()
+                    }
+                if (release != saved) return@launch
+                downloaded = partialSize
+                if (hasPkg) {
+                    state = UpdateState.VERIFYING
                     val ready =
                         withContext(Dispatchers.IO) {
                             updateLock.withLock {
@@ -117,13 +123,14 @@ internal class AppUpdates(private val app: Application) {
                                     .isSuccess
                             }
                         }
+                    if (release != saved) return@launch
                     if (ready) state = UpdateState.READY
                     else {
-                        app.packageFile(saved).delete()
+                        withContext(Dispatchers.IO) { app.packageFile(saved).delete() }
                         state = UpdateState.AVAILABLE
                     }
-                }
-            } else if (id != null) observe(id) else state = UpdateState.AVAILABLE
+                } else if (id != null) observe(id) else state = UpdateState.AVAILABLE
+            }
         } else if (prefs.contains("version")) {
             clear()
         }

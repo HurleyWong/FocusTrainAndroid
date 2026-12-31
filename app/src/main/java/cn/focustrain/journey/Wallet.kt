@@ -17,13 +17,15 @@ import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
-import java.time.format.DateTimeFormatter
 
 @Composable
 fun Wallet(s: Store, stats: Progress, depart: () -> Unit) {
     var returned by rememberSaveable { mutableStateOf(false) }
     var noteId by rememberSaveable { mutableStateOf<Long?>(null) }
-    val rows = if (returned) s.history.filter { it.cancelled } else stats.arrived
+    val rows =
+        remember(returned, s.history, stats) {
+            if (returned) s.history.filter { it.cancelled } else stats.arrived
+        }
     val context = LocalContext.current
     val paper = Paper
     val rule = Rule
@@ -156,9 +158,7 @@ fun Wallet(s: Store, stats: Progress, depart: () -> Unit) {
                                     else -> OpenBadgeTone.SUCCESS
                                 }
                             val stampDate =
-                                (t.creditDate ?: localDay(t.end)).format(
-                                    DateTimeFormatter.ofPattern("yy.MM.dd")
-                                )
+                                (t.creditDate ?: localDay(t.end)).format(FMT_STAMP_DATE)
                             Column(Modifier.fillMaxWidth().openCard(Round)) {
                                 // Clean OpenUI ticket header strip
                                 Row(
@@ -294,32 +294,36 @@ fun Wallet(s: Store, stats: Progress, depart: () -> Unit) {
                                                 .border(1.dp, Rule, RadiusLg)
                                                 .padding(12.dp),
                                     )
-                                // Ticket tear perforation line
-                                Canvas(Modifier.fillMaxWidth().height(12.dp)) {
-                                    drawLine(
-                                        rule,
-                                        androidx.compose.ui.geometry.Offset(10.dp.toPx(), center.y),
-                                        androidx.compose.ui.geometry.Offset(size.width - 10.dp.toPx(), center.y),
-                                        1.dp.toPx(),
-                                        pathEffect =
+                                // Ticket tear perforation line (cached dash PathEffect)
+                                Spacer(
+                                    Modifier.fillMaxWidth().height(12.dp).drawWithCache {
+                                        val pad = 10.dp.toPx()
+                                        val strokePx = 1.dp.toPx()
+                                        val notchR = 7.dp.toPx()
+                                        val dash =
                                             PathEffect.dashPathEffect(
                                                 floatArrayOf(5.dp.toPx(), 4.dp.toPx())
-                                            ),
-                                    )
-                                    for (x in listOf(0f, size.width)) {
-                                        drawCircle(
-                                            paper,
-                                            7.dp.toPx(),
-                                            androidx.compose.ui.geometry.Offset(x, center.y),
-                                        )
-                                        drawCircle(
-                                            rule,
-                                            7.dp.toPx(),
-                                            androidx.compose.ui.geometry.Offset(x, center.y),
-                                            style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()),
-                                        )
+                                            )
+                                        val ringStroke =
+                                            androidx.compose.ui.graphics.drawscope.Stroke(strokePx)
+                                        onDrawBehind {
+                                            val cy = size.height / 2f
+                                            drawLine(
+                                                rule,
+                                                androidx.compose.ui.geometry.Offset(pad, cy),
+                                                androidx.compose.ui.geometry.Offset(size.width - pad, cy),
+                                                strokePx,
+                                                pathEffect = dash,
+                                            )
+                                            val leftCenter = androidx.compose.ui.geometry.Offset(0f, cy)
+                                            val rightCenter = androidx.compose.ui.geometry.Offset(size.width, cy)
+                                            drawCircle(paper, notchR, leftCenter)
+                                            drawCircle(rule, notchR, leftCenter, style = ringStroke)
+                                            drawCircle(paper, notchR, rightCenter)
+                                            drawCircle(rule, notchR, rightCenter, style = ringStroke)
+                                        }
                                     }
-                                }
+                                )
                                 Row(
                                     Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp),
                                     horizontalArrangement = Arrangement.SpaceAround,

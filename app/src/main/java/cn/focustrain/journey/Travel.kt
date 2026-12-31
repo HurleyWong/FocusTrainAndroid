@@ -33,6 +33,9 @@ fun purposeIcon(p: Purpose) =
         Purpose.REST -> I.Spa
     }
 
+private val LakeNightScrim =
+    Brush.verticalGradient(listOf(Color(0xCC0A0A0B), Color(0x6E0A0A0B), Color(0xB50A0A0B)))
+
 @Composable
 fun Lake() {
     Image(
@@ -43,14 +46,7 @@ fun Lake() {
         alignment = BiasAlignment(.3f, 0f),
     )
     if (LocalNight.current)
-        Box(
-            Modifier.fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xCC0A0A0B), Color(0x6E0A0A0B), Color(0xB50A0A0B))
-                    )
-                )
-        )
+        Box(Modifier.fillMaxSize().background(LakeNightScrim))
 }
 
 @Composable

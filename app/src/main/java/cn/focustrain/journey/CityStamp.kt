@@ -4,12 +4,15 @@ import android.graphics.Canvas as NativeCanvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path as NativePath
+import android.graphics.Picture
 import android.graphics.RectF
 import android.graphics.Typeface
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -18,7 +21,11 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
+
+private val STAMP_MONO_BOLD: Typeface by lazy { Typeface.create(Typeface.MONOSPACE, Typeface.BOLD) }
+private val STAMP_SANS_BOLD: Typeface by lazy { Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
 
 enum class StampShape {
     CIRCLE_DOUBLE,
@@ -490,11 +497,15 @@ fun CityStampView(
     modifier: Modifier = Modifier,
 ) {
     val night = LocalNight.current
-    val spec = cityStampSpec(city, province)
-    Canvas(modifier.size(size)) {
-        drawIntoCanvas { canvas ->
+    val spec = remember(city, province) { cityStampSpec(city, province) }
+    Spacer(
+        modifier.size(size).drawWithCache {
+            val w = this.size.width.roundToInt().coerceAtLeast(1)
+            val h = this.size.height.roundToInt().coerceAtLeast(1)
+            val picture = Picture()
+            val rec = picture.beginRecording(w, h)
             drawCityStampCanvas(
-                canvas = canvas.nativeCanvas,
+                canvas = rec,
                 cx = this.size.width / 2f,
                 cy = this.size.height / 2f,
                 diameter = minOf(this.size.width, this.size.height),
@@ -505,8 +516,12 @@ fun CityStampView(
                 tilted = tilted,
                 compact = compact,
             )
+            picture.endRecording()
+            onDrawBehind {
+                drawIntoCanvas { canvas -> canvas.nativeCanvas.drawPicture(picture) }
+            }
         }
-    }
+    )
 }
 
 /**
@@ -582,7 +597,7 @@ fun drawCityStampCanvas(
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = inkArgb
                 alpha = 225
-                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                typeface = STAMP_MONO_BOLD
                 textAlign = Paint.Align.CENTER
                 textSize = 11.2f
                 letterSpacing = 0.08f
@@ -636,7 +651,7 @@ fun drawCityStampCanvas(
     val namePaint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = inkArgb
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            typeface = STAMP_SANS_BOLD
             textAlign = Paint.Align.CENTER
             textSize =
                 when {
@@ -662,7 +677,7 @@ fun drawCityStampCanvas(
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = inkArgb
                 alpha = 210
-                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                typeface = STAMP_MONO_BOLD
                 textAlign = Paint.Align.CENTER
                 textSize = 10.6f
                 letterSpacing = 0.12f

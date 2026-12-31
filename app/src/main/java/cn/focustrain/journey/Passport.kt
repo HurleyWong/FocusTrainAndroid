@@ -18,7 +18,9 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import java.time.*
-import java.time.format.DateTimeFormatter
+
+private val DailyHeroScrim =
+    Brush.verticalGradient(listOf(Color(0xD6111113), Color(0xC2111113), Color(0xEC0D0D10)))
 
 @Composable
 private fun PaperCard(content: @Composable ColumnScope.() -> Unit) {
@@ -90,14 +92,7 @@ private fun Daily(stats: Progress, edit: () -> Unit) {
             contentScale = ContentScale.Crop,
             alpha = 0.14f,
         )
-        Box(
-            Modifier.matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xD6111113), Color(0xC2111113), Color(0xEC0D0D10))
-                    )
-                )
-        )
+        Box(Modifier.matchParentSize().background(DailyHeroScrim))
         Column(Modifier.fillMaxWidth().padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -276,8 +271,7 @@ private fun StampDetailSheet(city: String, rides: List<Journey>, close: () -> Un
     val first = rides.minBy { it.start }
     val station = first.route.b
     val spec = cityStampSpec(city, station.province)
-    val stampDate =
-        (first.creditDate ?: localDay(first.end)).format(DateTimeFormatter.ofPattern("yy.MM.dd"))
+    val stampDate = (first.creditDate ?: localDay(first.end)).format(FMT_STAMP_DATE)
     val night = LocalNight.current
     val stampColor = spec.ink.color(night)
 
@@ -532,16 +526,15 @@ fun Insights(s: Store, stats: Progress, openAtlas: () -> Unit = {}) {
                         }
                     } else {
                         val night = LocalNight.current
+                        val cityKeys = remember(stats) { stats.cities.keys.toList() }
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            items(stats.cities.keys.toList(), key = { it }) { city ->
+                            items(cityKeys, key = { it }) { city ->
                                 val rides = stats.cities.getValue(city)
                                 val first = rides.minBy { it.start }
                                 val station = first.route.b
                                 val spec = cityStampSpec(city, station.province)
                                 val stampDate =
-                                    (first.creditDate ?: localDay(first.end)).format(
-                                        DateTimeFormatter.ofPattern("yy.MM.dd")
-                                    )
+                                    (first.creditDate ?: localDay(first.end)).format(FMT_STAMP_DATE)
                                 val stampColor = spec.ink.color(night)
                                 Column(
                                     Modifier.width(136.dp)

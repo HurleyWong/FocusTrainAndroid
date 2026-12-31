@@ -5,10 +5,11 @@ import android.graphics.*
 import android.os.*
 import android.provider.MediaStore
 import android.widget.Toast
-import java.time.format.DateTimeFormatter
 import java.util.concurrent.Executors
 
 private val exporter = Executors.newSingleThreadExecutor()
+private val SOUVENIR_MONO_BOLD: Typeface by lazy { Typeface.create(Typeface.MONOSPACE, Typeface.BOLD) }
+private val SOUVENIR_SANS_BOLD: Typeface by lazy { Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
 
 fun saveTicket(context: Context, t: Journey) {
     val app = context.applicationContext
@@ -17,51 +18,56 @@ fun saveTicket(context: Context, t: Journey) {
             val w = 1200
             val h = 1620
             val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
+            try {
+                val canvas = Canvas(bitmap)
 
-            // OpenUI gallery off-white matte background
-            canvas.drawColor(0xFFF5F5F5.toInt())
+                // OpenUI gallery off-white matte background
+                canvas.drawColor(0xFFF5F5F5.toInt())
 
-            // Crisp white boarding pass card with subtle hairline border
-            val cardRect = RectF(56f, 56f, w - 56f, h - 56f)
-            val cardPath = Path().apply { addRoundRect(cardRect, 44f, 44f, Path.Direction.CW) }
-            val cardFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFDFDFD.toInt() }
-            val cardBorder =
-                Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = 0x1F0D0D0D
-                    style = Paint.Style.STROKE
-                    strokeWidth = 3f
+                // Crisp white boarding pass card with subtle hairline border
+                val cardRect = RectF(56f, 56f, w - 56f, h - 56f)
+                val cardPath = Path().apply { addRoundRect(cardRect, 44f, 44f, Path.Direction.CW) }
+                val cardFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFDFDFD.toInt() }
+                val cardBorder =
+                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = 0x1F0D0D0D
+                        style = Paint.Style.STROKE
+                        strokeWidth = 3f
+                    }
+                canvas.drawPath(cardPath, cardFill)
+
+                // Clip hero lake artwork to top half of card
+                canvas.save()
+                canvas.clipPath(cardPath)
+                val art = BitmapFactory.decodeResource(app.resources, R.drawable.lake)
+                try {
+                    canvas.drawBitmap(art, null, Rect(56, 56, w - 56, 780), null)
+                } finally {
+                    art.recycle()
                 }
-            canvas.drawPath(cardPath, cardFill)
+                // Subtle top dark scrim for crisp OpenUI masthead
+                val topScrim =
+                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        shader =
+                            LinearGradient(
+                                0f,
+                                56f,
+                                0f,
+                                230f,
+                                0x8A0D0D0D.toInt(),
+                                0x000D0D0D,
+                                Shader.TileMode.CLAMP,
+                            )
+                    }
+                canvas.drawRect(56f, 56f, w - 56f, 230f, topScrim)
+                canvas.restore()
 
-            // Clip hero lake artwork to top half of card
-            canvas.save()
-            canvas.clipPath(cardPath)
-            val art = BitmapFactory.decodeResource(app.resources, R.drawable.lake)
-            canvas.drawBitmap(art, null, Rect(56, 56, w - 56, 780), null)
-            // Subtle top dark scrim for crisp OpenUI masthead
-            val topScrim =
-                Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    shader =
-                        LinearGradient(
-                            0f,
-                            56f,
-                            0f,
-                            230f,
-                            0x8A0D0D0D.toInt(),
-                            0x000D0D0D,
-                            Shader.TileMode.CLAMP,
-                        )
-                }
-            canvas.drawRect(56f, 56f, w - 56f, 230f, topScrim)
-            canvas.restore()
+                canvas.drawPath(cardPath, cardBorder)
 
-            canvas.drawPath(cardPath, cardBorder)
-
-            val inkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0D0D0D.toInt() }
-            val mutedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x990D0D0D.toInt() }
-            val monoBold = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-            val sansBold = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                val inkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0D0D0D.toInt() }
+                val mutedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x990D0D0D.toInt() }
+                val monoBold = SOUVENIR_MONO_BOLD
+                val sansBold = SOUVENIR_SANS_BOLD
 
             fun drawFit(
                 text: String,
@@ -148,7 +154,7 @@ fun saveTicket(context: Context, t: Journey) {
             // Bottom date & destination landmark epithet
             val spec = cityStampSpec(t.route.b.city, t.route.b.province)
             val stampDate =
-                (t.creditDate ?: localDay(t.end)).format(DateTimeFormatter.ofPattern("yy.MM.dd"))
+                (t.creditDate ?: localDay(t.end)).format(FMT_STAMP_DATE)
 
             mutedPaint.typeface = monoBold
             drawFit(date(t), 112f, 1344f, 34f, mutedPaint, 620f)
@@ -185,25 +191,28 @@ fun saveTicket(context: Context, t: Journey) {
                 compact = false,
             )
 
-            val resolver = app.contentResolver
-            val v =
-                ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME, "FocusTrain-${t.start}.png")
-                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/FocusTrain")
-                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                val resolver = app.contentResolver
+                val v =
+                    ContentValues().apply {
+                        put(MediaStore.Images.Media.DISPLAY_NAME, "FocusTrain-${t.start}.png")
+                        put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/FocusTrain")
+                        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                        put(MediaStore.Images.Media.IS_PENDING, 1)
+                    }
+                val uri = checkNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v))
+                try {
+                    checkNotNull(resolver.openOutputStream(uri)).use {
+                        check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+                    }
+                    v.clear()
+                    v.put(MediaStore.Images.Media.IS_PENDING, 0)
+                    check(resolver.update(uri, v, null, null) > 0)
+                } catch (e: Exception) {
+                    resolver.delete(uri, null, null)
+                    throw e
                 }
-            val uri = checkNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v))
-            try {
-                checkNotNull(resolver.openOutputStream(uri)).use {
-                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
-                }
-                v.clear()
-                v.put(MediaStore.Images.Media.IS_PENDING, 0)
-                check(resolver.update(uri, v, null, null) > 0)
-            } catch (e: Exception) {
-                resolver.delete(uri, null, null)
-                throw e
+            } finally {
+                bitmap.recycle()
             }
         }
         Handler(Looper.getMainLooper()).post {

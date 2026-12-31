@@ -19,7 +19,8 @@ env/bin/python extract.py china.osm.pbf
 c++ -O3 -std=c++17 build.cpp -o build
 c++ -O3 -std=c++17 layer.cpp -o layer
 for kind in 0 1 2; do ./build "$kind" >"graph$kind.bin" || exit 1; done
-./layer >context.atlas
+./layer >context.atlas.raw
+env/bin/python pack_atlas.py context.atlas.raw context.atlas
 env/bin/python validate.py
 cp graph0.bin context.atlas ../../app/src/main/assets/
 cd ../..

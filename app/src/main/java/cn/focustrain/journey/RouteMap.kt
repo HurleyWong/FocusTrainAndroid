@@ -1,8 +1,10 @@
 package cn.focustrain.journey
 
+import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path as NativePath
+import android.graphics.RectF
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
@@ -19,13 +21,72 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.*
-import androidx.compose.ui.text.font.*
-import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import java.io.DataInputStream
+import java.io.InputStream
 import kotlin.math.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+
+internal const val TERRAIN_MAGIC = 0x46545431 // "FTT1"
+
+internal object TerrainCodec {
+    inline fun decode(
+        stream: InputStream,
+        onVertex: (kind: Int, isMove: Boolean, isClose: Boolean, lon: Float, lat: Float) -> Unit,
+    ): Int {
+        val bytes = stream.use { it.readBytes() }
+        val data = DataInputStream(bytes.inputStream())
+        require(data.readInt() == TERRAIN_MAGIC) { "Unsupported terrain.bin format" }
+        val polyCount = data.readInt()
+        var pos = 8
+        for (p in 0 until polyCount) {
+            val kind = bytes[pos++].toInt() and 0xFF
+            var ptCount = 0
+            var shift = 0
+            while (true) {
+                val b = bytes[pos++].toInt() and 0xFF
+                ptCount = ptCount or ((b and 0x7F) shl shift)
+                if (b < 0x80) break
+                shift += 7
+            }
+            var px = 0
+            var py = 0
+            for (i in 0 until ptCount) {
+                var ux = 0
+                shift = 0
+                while (true) {
+                    val b = bytes[pos++].toInt() and 0xFF
+                    ux = ux or ((b and 0x7F) shl shift)
+                    if (b < 0x80) break
+                    shift += 7
+                }
+                px += (ux ushr 1) xor -(ux and 1)
+
+                var uy = 0
+                shift = 0
+                while (true) {
+                    val b = bytes[pos++].toInt() and 0xFF
+                    uy = uy or ((b and 0x7F) shl shift)
+                    if (b < 0x80) break
+                    shift += 7
+                }
+                py += (uy ushr 1) xor -(uy and 1)
+
+                onVertex(
+                    kind,
+                    i == 0,
+                    i == ptCount - 1 && kind != 2,
+                    px * 0.0001f,
+                    py * 0.0001f,
+                )
+            }
+        }
+        require(pos == bytes.size) { "Trailing terrain bytes: ${bytes.size - pos}" }
+        return polyCount
+    }
+}
 
 internal object Terrain {
     val shapes = Array(3) { NativePath() }
@@ -33,13 +94,10 @@ internal object Terrain {
     @Synchronized
     fun load(s: Store): Array<NativePath> {
         if (!shapes[0].isEmpty) return shapes
-        s.app.assets.open("terrain.tsv").bufferedReader().forEachLine { line ->
-            val a = line.split('\t')
-            val k = a.first().toInt()
-            val path = shapes[k]
-            path.moveTo(a[1].toFloat(), a[2].toFloat())
-            for (i in 3 until a.size step 2) path.lineTo(a[i].toFloat(), a[i + 1].toFloat())
-            if (k != 2) path.close()
+        TerrainCodec.decode(s.app.assets.open("terrain.bin")) { kind, isMove, isClose, lon, lat ->
+            val path = shapes[kind]
+            if (isMove) path.moveTo(lon, lat) else path.lineTo(lon, lat)
+            if (isClose) path.close()
         }
         return shapes
     }
@@ -58,7 +116,18 @@ fun routePlaces(s: Store, r: Route): List<Pair<Place, Double>> {
     return places
 }
 
-private data class Basemap(val image: android.graphics.Bitmap, val projection: Projection)
+private data class Basemap(val image: Bitmap, val projection: Projection)
+
+private data class PlacedLabel(
+    val name: String,
+    val primary: Boolean,
+    val box: RectF,
+    val textX: Float,
+    val textY: Float,
+    val dot: Offset?,
+    val hitTouch: RectF?,
+    val city: City?,
+)
 
 @Composable
 fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit = {}) {
@@ -90,14 +159,22 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
         }
     val nearby = routePlaces(s, r)
     val cities = s.cities
+    // Pre-filter city labels by distance from endpoints once per route instead of inside onDraw.
     val labels =
-        remember(cities, r.a, r.b, nearby) {
+        remember(cities, r, nearby) {
+            val minDist = r.km * .1
             val present = nearby.mapNotNullTo(mutableSetOf()) { cities[it.first.name] }
             cities[r.a.name]?.let { present += it }
             cities[r.b.name]?.let { present += it }
             s.stations.mapNotNull { st ->
                 val city = cities[st.name] ?: return@mapNotNull null
-                if (present.add(city)) st.point to city else null
+                if (
+                    present.add(city) &&
+                        st.point.distance(a) > minDist &&
+                        st.point.distance(b) > minDist
+                )
+                    st.point to city
+                else null
             }
         }
     var sizePx by remember { mutableStateOf(IntSize.Zero) }
@@ -140,7 +217,7 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
     val bounds =
         ContextLayer.bounds(mid, unit, cosLat, center.x, center.y, sizePx.width, sizePx.height)
     val tiles by
-        produceState<List<List<NativePath>>>(emptyList(), bounds) {
+        produceState<List<Array<NativePath>>>(emptyList(), bounds) {
             value =
                 if (bounds == null) emptyList()
                 else withContext(Dispatchers.IO) { s.contextLayer.tiles(bounds) }
@@ -159,12 +236,31 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
                 for (i in 1..line.lastIndex) lineTo(line[i].x, line[i].y)
             }
         }
-    // The base map is static between camera changes. Rasterize it off the UI and
-    // RenderThread so a timer tick only needs the bitmap and route overlay.
     val densityPx = LocalDensity.current.density
     val terrain = paths
     val details = tiles
     val viewport = sizePx
+
+    // Pre-compute collision-free label placements ONLY when camera/route/viewport changes,
+    // never on 400ms timer ticks!
+    val placedLabels =
+        remember(r, line, nearby, labels, viewport, full, densityPx, cities) {
+            if (viewport.width <= 0 || viewport.height <= 0 || line.isEmpty()) emptyList()
+            else
+                layoutRouteLabels(
+                    width = viewport.width.toFloat(),
+                    height = viewport.height.toFloat(),
+                    density = densityPx,
+                    full = full,
+                    r = r,
+                    line = line,
+                    nearby = nearby,
+                    labels = labels,
+                    cities = cities,
+                    pos = ::pos,
+                )
+        }
+
     // A low-resolution, wide terrain layer covers newly exposed edges during
     // pinches and fast pans while the detailed bitmap is still rendering.
     val overview by
@@ -220,7 +316,8 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
                 }
             }
         }
-    val hitBoxes = remember(r) { mutableListOf<Pair<android.graphics.RectF, City>>() }
+
+    val latestLabels by rememberUpdatedState(placedLabels)
     val onCity by rememberUpdatedState(explore)
     val gestures =
         if (full)
@@ -231,14 +328,25 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
                 }
                 .pointerInput(r) {
                     detectTapGestures { point ->
-                        hitBoxes
-                            .firstOrNull { it.first.contains(point.x, point.y) }
-                            ?.let { onCity(it.second) }
+                        latestLabels
+                            .firstOrNull {
+                                it.city != null &&
+                                    (it.box.contains(point.x, point.y) ||
+                                        it.hitTouch?.contains(point.x, point.y) == true)
+                            }
+                            ?.city
+                            ?.let(onCity)
                     }
                 }
         else Modifier
+
     val marker = pos(vehicle)
     val water = if (night) Color(0xFF101318) else Color(0xFFDCEBF7)
+    val drawPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+    val bitmapPaint = remember { Paint(Paint.FILTER_BITMAP_FLAG) }
+    val drawMatrix = remember { Matrix() }
+    val completedPath = remember { Path() }
+
     Box(
         Modifier.fillMaxSize()
             .background(water)
@@ -247,24 +355,14 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
             .then(gestures)
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val width = size.width
-            val height = size.height
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            hitBoxes.clear()
             fun drawLayer(cached: Basemap) {
                 val scale = (view.unit / cached.projection.unit).toFloat()
                 val translation = view.translationFrom(cached.projection)
-                val matrix =
-                    Matrix().apply {
-                        setScale(scale, scale)
-                        postTranslate(translation.x, translation.y)
-                    }
+                drawMatrix.reset()
+                drawMatrix.setScale(scale, scale)
+                drawMatrix.postTranslate(translation.x, translation.y)
                 drawIntoCanvas {
-                    it.nativeCanvas.drawBitmap(
-                        cached.image,
-                        matrix,
-                        Paint(Paint.FILTER_BITMAP_FLAG),
-                    )
+                    it.nativeCanvas.drawBitmap(cached.image, drawMatrix, bitmapPaint)
                 }
             }
             val base = background
@@ -277,14 +375,14 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
                 overview?.let { drawLayer(it) }
             }
             base?.let { drawLayer(it) }
-            val start = pos(a)
-            val end = pos(b)
-            val completed =
-                Path().apply {
-                    moveTo(start.x, start.y)
-                    for (i in 1..track.segment(progress)) lineTo(line[i].x, line[i].y)
-                    lineTo(marker.x, marker.y)
-                }
+            val start = line.first()
+            val end = line.last()
+            completedPath.rewind()
+            completedPath.moveTo(start.x, start.y)
+            val seg = track.segment(progress)
+            for (i in 1..seg) completedPath.lineTo(line[i].x, line[i].y)
+            completedPath.lineTo(marker.x, marker.y)
+
             val stroke = Stroke(4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
             drawPath(
                 shape,
@@ -292,135 +390,48 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
                 style = Stroke(8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
             drawPath(shape, if (night) Color(0xFF4F6680) else Color(0xFF9AC5F0), style = stroke)
-            drawPath(completed, accent, style = stroke)
-            val used = mutableListOf<android.graphics.RectF>()
-            val paddingTop = if (full) 0f else 1.dp.toPx()
-            val paddingBottom = if (full) 0f else 14.dp.toPx()
-            fun nearLine(x: Float, y: Float, margin: Float): Boolean {
-                for (i in 1..line.lastIndex) {
-                    val a = line[i - 1]
-                    val b = line[i]
-                    if (
-                        x < min(a.x, b.x) - margin ||
-                            x > max(a.x, b.x) + margin ||
-                            y < min(a.y, b.y) - margin ||
-                            y > max(a.y, b.y) + margin
-                    )
-                        continue
-                    val d = b - a
-                    val f =
-                        (((x - a.x) * d.x + (y - a.y) * d.y) /
-                                d.getDistanceSquared().coerceAtLeast(1f))
-                            .coerceIn(0f, 1f)
-                    if ((Offset(x, y) - (a + d * f)).getDistance() < margin) return true
-                }
-                return false
-            }
-            fun drawName(
-                p: Offset,
-                name: String,
-                primary: Boolean,
-                below: Boolean = false,
-                city: City? = cities[name],
-            ) {
-                if (p.x !in 0f..width || p.y !in 0f..height) return
-                paint.textSize = if (primary) 14.dp.toPx() else 11.dp.toPx()
-                paint.isFakeBoldText = primary
-                paint.textAlign = Paint.Align.CENTER
-                val w = paint.measureText(name) / 2 + 7.dp.toPx()
-                if (width < 2 * w) return
-                var x = p.x.coerceIn(w, width - w)
-                var y = p.y + (if (below) 32.dp else (-31).dp).toPx()
-                if (primary && height > paddingTop + paddingBottom + 28.dp.toPx()) {
-                    val top = paddingTop + 14.dp.toPx()
-                    val bottom = height - paddingBottom - 14.dp.toPx()
-                    if (y !in top..bottom) {
-                        // On short maps use the open side of the point rather than covering the
-                        // line.
-                        val gap = 21.dp.toPx()
-                        val right = p.x + w + gap
-                        val left = p.x - w - gap
-                        val side = if (p.x > width / 2) listOf(right, left) else listOf(left, right)
-                        val candidate =
-                            side.firstOrNull { it in w..width - w && !nearLine(it, p.y, w) }
-                        if (candidate != null) {
-                            x = candidate
-                            y = p.y
-                        } else y = 2 * p.y - y
+            drawPath(completedPath, accent, style = stroke)
+
+            val primaryTextSize = 14.dp.toPx()
+            val secondaryTextSize = 11.dp.toPx()
+            val cornerR = 9.dp.toPx()
+            val strokeW = 1.dp.toPx()
+            val dotR = 2.dp.toPx()
+            val labelBgArgb = labelColor.toArgb()
+            val labelStrokeArgb = labelStroke.toArgb()
+            val inkArgb = ink.toArgb()
+            val mutedArgb = muted.toArgb()
+
+            drawPaint.textAlign = Paint.Align.CENTER
+            drawIntoCanvas { canvas ->
+                val nc = canvas.nativeCanvas
+                for (lbl in placedLabels) {
+                    drawPaint.textSize = if (lbl.primary) primaryTextSize else secondaryTextSize
+                    drawPaint.isFakeBoldText = lbl.primary
+                    if (lbl.primary) {
+                        drawPaint.style = Paint.Style.FILL
+                        drawPaint.color = labelBgArgb
+                        nc.drawRoundRect(lbl.box, cornerR, cornerR, drawPaint)
+                        drawPaint.style = Paint.Style.STROKE
+                        drawPaint.strokeWidth = strokeW
+                        drawPaint.color = labelStrokeArgb
+                        nc.drawRoundRect(lbl.box, cornerR, cornerR, drawPaint)
                     }
-                    y = y.coerceIn(top, bottom)
+                    drawPaint.style = Paint.Style.FILL
+                    drawPaint.color = if (lbl.primary) inkArgb else mutedArgb
+                    nc.drawText(lbl.name, lbl.textX, lbl.textY, drawPaint)
                 }
-                if (!primary) {
-                    val gap = 7.dp.toPx()
-                    val candidates =
-                        listOf(
-                            Offset(p.x - w - gap, p.y),
-                            Offset(p.x + w + gap, p.y),
-                            Offset(p.x, p.y - 20.dp.toPx()),
-                            Offset(p.x, p.y + 20.dp.toPx()),
-                        )
-                    val label =
-                        candidates.firstOrNull { q ->
-                            q.x in w..width - w &&
-                                q.y in
-                                    paddingTop + 13.dp.toPx()..height -
-                                            paddingBottom -
-                                            13.dp.toPx() &&
-                                !nearLine(q.x, q.y, w * .8f) &&
-                                used.none {
-                                    it.intersects(
-                                        q.x - w,
-                                        q.y - 13.dp.toPx(),
-                                        q.x + w,
-                                        q.y + 13.dp.toPx(),
-                                    )
-                                }
-                        } ?: return
-                    x = label.x
-                    y = label.y
-                }
-                val box = android.graphics.RectF(x - w, y - 13.dp.toPx(), x + w, y + 13.dp.toPx())
-                if (!primary && used.any { android.graphics.RectF.intersects(box, it) }) return
-                used += box
-                if (full && city != null) {
-                    hitBoxes.add(box to city)
-                    val touch = 12.dp.toPx()
-                    hitBoxes.add(
-                        android.graphics.RectF(
-                            p.x - touch,
-                            p.y - touch,
-                            p.x + touch,
-                            p.y + touch,
-                        ) to city
-                    )
-                }
-                drawIntoCanvas {
-                    if (primary) {
-                        paint.style = Paint.Style.FILL
-                        paint.color = labelColor.toArgb()
-                        it.nativeCanvas.drawRoundRect(box, 9.dp.toPx(), 9.dp.toPx(), paint)
-                        paint.style = Paint.Style.STROKE
-                        paint.strokeWidth = 1.dp.toPx()
-                        paint.color = labelStroke.toArgb()
-                        it.nativeCanvas.drawRoundRect(box, 9.dp.toPx(), 9.dp.toPx(), paint)
-                    }
-                    paint.style = Paint.Style.FILL
-                    paint.color = if (primary) ink.toArgb() else muted.toArgb()
-                    it.nativeCanvas.drawText(name, x, y + 4.dp.toPx(), paint)
-                }
-                if (!primary && !nearLine(p.x, p.y, 6.dp.toPx())) drawCircle(muted, 2.dp.toPx(), p)
             }
-            drawName(start, r.a.name, true, start.y > end.y)
-            drawName(end, r.b.name, true, start.y <= end.y)
-            nearby.forEach { (p, _) -> drawName(pos(p), p.name, false) }
-            labels.forEach { (point, city) ->
-                if (point.distance(a) > r.km * .1 && point.distance(b) > r.km * .1)
-                    drawName(pos(point), city.name, false, city = city)
+            for (lbl in placedLabels) {
+                lbl.dot?.let { drawCircle(muted, dotR, it) }
             }
-            listOf(start, end).forEach {
-                drawCircle(Color.White, 9.dp.toPx(), it)
-                drawCircle(if (it == start) accent else alertRed, 6.dp.toPx(), it)
-            }
+
+            val outerDot = 9.dp.toPx()
+            val innerDot = 6.dp.toPx()
+            drawCircle(Color.White, outerDot, start)
+            drawCircle(accent, innerDot, start)
+            drawCircle(Color.White, outerDot, end)
+            drawCircle(alertRed, innerDot, end)
         }
         if (s.active != null) {
             val d = with(LocalDensity.current) { 17.dp.toPx() }
@@ -470,10 +481,164 @@ fun RouteMap(s: Store, progress: Double, full: Boolean, explore: (City) -> Unit 
     }
 }
 
+private fun layoutRouteLabels(
+    width: Float,
+    height: Float,
+    density: Float,
+    full: Boolean,
+    r: Route,
+    line: List<Offset>,
+    nearby: List<Pair<Place, Double>>,
+    labels: List<Pair<Place, City>>,
+    cities: CityIndex,
+    pos: (Place) -> Offset,
+): List<PlacedLabel> {
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val used = ArrayList<RectF>(32)
+    val placed = ArrayList<PlacedLabel>(32)
+    val paddingTop = if (full) 0f else 1f * density
+    val paddingBottom = if (full) 0f else 14f * density
+
+    // Downsample very long screen polylines for O(1)-ish label collision avoidance.
+    val step = max(1, line.size / 180)
+    fun nearLine(x: Float, y: Float, margin: Float): Boolean {
+        val marginSq = margin * margin
+        var i = step
+        val last = line.lastIndex
+        while (true) {
+            val prevIdx = (i - step).coerceAtLeast(0)
+            val curIdx = i.coerceAtMost(last)
+            val pA = line[prevIdx]
+            val pB = line[curIdx]
+            val minX = min(pA.x, pB.x) - margin
+            val maxX = max(pA.x, pB.x) + margin
+            val minY = min(pA.y, pB.y) - margin
+            val maxY = max(pA.y, pB.y) + margin
+            if (x in minX..maxX && y in minY..maxY) {
+                val dx = pB.x - pA.x
+                val dy = pB.y - pA.y
+                val lenSq = (dx * dx + dy * dy).coerceAtLeast(1f)
+                val f = (((x - pA.x) * dx + (y - pA.y) * dy) / lenSq).coerceIn(0f, 1f)
+                val qx = pA.x + dx * f - x
+                val qy = pA.y + dy * f - y
+                if (qx * qx + qy * qy < marginSq) return true
+            }
+            if (curIdx == last) break
+            i += step
+        }
+        return false
+    }
+
+    val halfH = 13f * density
+    val textYOffset = 4f * density
+    val touchR = 12f * density
+    val dotNearMargin = 6f * density
+    val primaryPad = 14f * density
+    val primaryGap = 21f * density
+    val secondaryGap = 7f * density
+    val secondaryVert = 20f * density
+
+    fun place(
+        p: Offset,
+        name: String,
+        primary: Boolean,
+        below: Boolean = false,
+        city: City? = cities[name],
+    ) {
+        if (p.x !in 0f..width || p.y !in 0f..height) return
+        paint.textSize = (if (primary) 14f else 11f) * density
+        paint.isFakeBoldText = primary
+        val w = paint.measureText(name) / 2f + 7f * density
+        if (width < 2 * w) return
+        var x = p.x.coerceIn(w, width - w)
+        var y = p.y + (if (below) 32f else -31f) * density
+        if (primary && height > paddingTop + paddingBottom + 28f * density) {
+            val top = paddingTop + primaryPad
+            val bottom = height - paddingBottom - primaryPad
+            if (y !in top..bottom) {
+                val right = p.x + w + primaryGap
+                val left = p.x - w - primaryGap
+                val firstSide = if (p.x > width / 2f) right else left
+                val secondSide = if (p.x > width / 2f) left else right
+                val candidate =
+                    when {
+                        firstSide in w..width - w && !nearLine(firstSide, p.y, w) -> firstSide
+                        secondSide in w..width - w && !nearLine(secondSide, p.y, w) -> secondSide
+                        else -> null
+                    }
+                if (candidate != null) {
+                    x = candidate
+                    y = p.y
+                } else y = 2f * p.y - y
+            }
+            y = y.coerceIn(top, bottom)
+        }
+        if (!primary) {
+            val minY = paddingTop + halfH
+            val maxY = height - paddingBottom - halfH
+            val maxX = width - w
+            val cx0 = p.x - w - secondaryGap
+            val cx1 = p.x + w + secondaryGap
+            val cy2 = p.y - secondaryVert
+            val cy3 = p.y + secondaryVert
+            var chosenX = Float.NaN
+            var chosenY = Float.NaN
+            for (slot in 0..3) {
+                val qx = when (slot) {
+                    0 -> cx0
+                    1 -> cx1
+                    else -> p.x
+                }
+                val qy = when (slot) {
+                    2 -> cy2
+                    3 -> cy3
+                    else -> p.y
+                }
+                if (qx !in w..maxX || qy !in minY..maxY) continue
+                if (nearLine(qx, qy, w * .8f)) continue
+                var overlaps = false
+                for (u in used) {
+                    if (u.intersects(qx - w, qy - halfH, qx + w, qy + halfH)) {
+                        overlaps = true
+                        break
+                    }
+                }
+                if (!overlaps) {
+                    chosenX = qx
+                    chosenY = qy
+                    break
+                }
+            }
+            if (chosenX.isNaN()) return
+            x = chosenX
+            y = chosenY
+        }
+        val box = RectF(x - w, y - halfH, x + w, y + halfH)
+        if (!primary) {
+            for (u in used) if (RectF.intersects(box, u)) return
+        }
+        used.add(box)
+        val hitTouch =
+            if (full && city != null)
+                RectF(p.x - touchR, p.y - touchR, p.x + touchR, p.y + touchR)
+            else null
+        val dot = if (!primary && !nearLine(p.x, p.y, dotNearMargin)) p else null
+        placed.add(PlacedLabel(name, primary, box, x, y + textYOffset, dot, hitTouch, city))
+    }
+
+    val start = line.first()
+    val end = line.last()
+    place(start, r.a.name, true, start.y > end.y)
+    place(end, r.b.name, true, start.y <= end.y)
+    for ((p, _) in nearby) place(pos(p), p.name, false)
+    for ((point, city) in labels) place(pos(point), city.name, false, city = city)
+    return placed
+}
+
 private fun rasterize(
     night: Boolean,
     terrain: Array<NativePath>,
-    details: List<List<NativePath>>,
+    details: List<Array<NativePath>>,
     view: Projection,
     mid: Place,
     cosLat: Double,
@@ -483,11 +648,12 @@ private fun rasterize(
 ): Basemap {
     val unit = view.unit
     val center = view.center
+    // Basemap is 100% opaque -> RGB_565 cuts native bitmap memory & GPU upload bandwidth in HALF!
     val bitmap =
-        android.graphics.Bitmap.createBitmap(
+        Bitmap.createBitmap(
             width.coerceAtLeast(1),
             height.coerceAtLeast(1),
-            android.graphics.Bitmap.Config.ARGB_8888,
+            Bitmap.Config.RGB_565,
         )
     val nc = android.graphics.Canvas(bitmap)
     val water = if (night) 0xFF101318.toInt() else 0xFFDCEBF7.toInt()
@@ -507,7 +673,7 @@ private fun rasterize(
         nc.drawPath(path, paint)
     }
     if (unit > 0 && details.isNotEmpty())
-        ContextLayer.draw(nc, details, night, ((1.05f * densityPx) / unit).toFloat())
+        ContextLayer.draw(nc, details, night, ((1.05f * densityPx) / unit).toFloat(), paint)
 
     return Basemap(bitmap, view)
 }

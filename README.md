@@ -2,9 +2,9 @@
 
 把一次专注变成一趟火车旅行。选好车次，戴上耳机，列车就会随着倒计时沿地图前进。到站后，你会得到一张记录这次专注的纪念车票。
 
-**[下载 v0.0.8 预览版 APK](https://github.com/HurleyWong/FocusTrainAndroid/releases/download/v0.0.8/FocusTrain-0.0.8-preview.apk)** · [版本记录](https://github.com/HurleyWong/FocusTrainAndroid/releases) · [从源码构建](#从源码构建)
+**[下载 v0.0.9 预览版 APK](https://github.com/HurleyWong/FocusTrainAndroid/releases/download/v0.0.9/FocusTrain-0.0.9-preview.apk)** · [版本记录](https://github.com/HurleyWong/FocusTrainAndroid/releases) · [从源码构建](#从源码构建)
 
-适用于 Android 10 及以上设备。安装包约 23.6 MiB，使用测试证书签名。核心计时、地图与车次查询可离线使用。
+适用于 Android 10 及以上设备。安装包约 7.7 MiB（较 v0.0.8 瘦身 67.4%），使用测试证书签名。核心计时、地图与车次查询可离线使用。
 
 | 规划旅程 | 按时长找站 | 旅行足迹 |
 |:---:|:---:|:---:|
@@ -20,6 +20,12 @@
 | 途中地图 | 纯净模式 | 深色首页 |
 |:---:|:---:|:---:|
 | ![列车位置与进度](screenshots/journey.png) | ![纯净计时](screenshots/minimal.png) | ![深色主题](screenshots/dark.png) |
+
+## v0.0.9 应用深度瘦身与全链路性能优化
+
+- **安装包大幅瘦身（23.56 MiB → 7.68 MiB，-67.4%）**　重构离线路网背景层 `context.atlas` 为 `FTA2` 格式（全分辨率端点折线拼接将 126 万条零碎片段合并为 18.6 万条连续轮廓，结合轻量 RDP 简化、Delta ZigZag-Varint 编码与按 Tile 独立 Raw Deflate 压缩，体积由 `16.80 MiB` 降至 `3.48 MiB`）；湖畔列车插画转为高质量 WebP（`2.57 MiB → 293 KiB`）；中国地形数据转为无损二进制 `terrain.bin`（`233 KiB → 122 KiB`）；移除冗余 `Gson` 依赖并裁剪 82 项未使用外语资源与打包元数据。
+- **算法索引与查询提速**　`Timetable` 建立车站倒排索引与零分配解析，高频查询（直达车次、按时长找站、连通站）加速至毫秒级；`Network` 替换 `PriorityQueue` 装箱堆为原始 `IntArray` 二叉最小堆，新增有向连通缓存 `canReach()`（免几何解码），将「按时长找站」可达性筛选提速百倍，并将寻路缓存扩大至 64 条。
+- **地图渲染、内存与流畅度优化**　`RouteMap` 与 `TravelAtlasCanvas` 底图改用 `RGB_565`（原生位图内存减半，全屏缩放地图 Native Heap 由 `60.0 MiB` 降至 `36.7 MiB`，降幅 38.9%）；地图标注布局与碰撞检测从 400ms 计时高频绘制移出至相机变化缓存；城市印章 `CityStampView` 引入 `Picture` 矢量录制缓存，滑动零对象分配；纪念票导出及时 `recycle()` 大位图；冷启动更新文件检查移出主线程，音频合成热循环跳过稳态 `sqrt`。
 
 ## v0.0.8 全部旅程火车旅行路线图与分享导出
 
@@ -88,7 +94,7 @@
 
 ### 时刻表与地图精度
 
-v0.0.8 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12-23 始发日期筛选，车次号、列车标识、始发站、终到站及站数已与 12306 公开查询结果核对。中间停站和时间来自 [Chinese Railway GTFS](https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261222-084124)。收录范围有限，实际开行和余票请通过应用内「查 12306」或 [铁路 12306](https://kyfw.12306.cn/otn/leftTicket/init) 确认。
+v0.0.9 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12-23 始发日期筛选，车次号、列车标识、始发站、终到站及站数已与 12306 公开查询结果核对。中间停站和时间来自 [Chinese Railway GTFS](https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261222-084124)。收录范围有限，实际开行和余票请通过应用内「查 12306」或 [铁路 12306](https://kyfw.12306.cn/otn/leftTicket/init) 确认。
 
 应用沿 OpenStreetMap 铁路网在可定位的经停站间分段寻路，无法分段时尝试在起终站间直接寻路。列车位置由专注进度和轨迹长度推算，可能与实际运营线路及里程有差异。应用不提供实时列车定位、出行导航或购票服务。
 
@@ -99,10 +105,10 @@ v0.0.8 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12
 可在 macOS 上运行以下命令核对下载文件，Linux 可使用 `sha256sum`。
 
 ```sh
-shasum -a 256 FocusTrain-0.0.8-preview.apk
+shasum -a 256 FocusTrain-0.0.9-preview.apk
 ```
 
-v0.0.8 的 SHA-256 校验值为 `a11017518eec8054241aab35e950940cf527222a052451c818b2008e55645dfc`。
+v0.0.9 的 SHA-256 校验值为 `f90af5bb1ebe252a2175f6ceb37cb7f1161ed06371e04c0fe84478563cf8e819`。
 
 ## 从源码构建
 
@@ -146,6 +152,6 @@ adb install -r app/build/outputs/apk/preview/app-preview.apk
 - iOS FocusTrain 的原始站表留在 [data/TrainStations_Complete.json](data/TrainStations_Complete.json)。原表 687 条记录中有 5 条重复，Android 版按站名去重并修正部分城市归属，生成 326 个城市或地区、682 个选站点。原 iOS 文件没有修改。
 - `app/src/main/assets/stations.tsv` 各列为站名、电报码、城市、省份、拼音、简拼、纬度、经度、估算标记。626 站按站名匹配 [Chinese Railway GTFS 的站点快照](https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261221-054817)，另 54 站补充公开坐标。渭南南和庆阳山使用区域中心估算。详见[补充坐标来源](data/补充坐标来源.md)。
 - `points.tsv` 为上述 GTFS 的 3,289 个沿途参考点。站点位置数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，相关数据库按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。两份 TSV 均随源代码提供。
-- 区域中心参考 [city-geo](https://github.com/88250/city-geo)，随附 [MulanPSL-2.0](data/MulanPSL-2.0.txt)。`terrain.tsv` 是从 [Natural Earth](https://www.naturalearthdata.com/) 公有领域陆地、湖泊、河流矢量数据裁剪和简化得到的离线几何数据。
+- 区域中心参考 [city-geo](https://github.com/88250/city-geo)，随附 [MulanPSL-2.0](data/MulanPSL-2.0.txt)。`terrain.bin` 是从 [Natural Earth](https://www.naturalearthdata.com/) 公有领域陆地、湖泊、河流矢量数据裁剪并按二进制增量编码得到的离线几何数据。
 - [离线城市表](app/src/main/assets/cities.tsv) 覆盖 3,345 个不同站名，优先采用 [12306 车站表](https://kyfw.12306.cn/otn/resources/js/framework/station_name.js) 的城市字段。其余使用已有站表和 [DataV 城市边界](https://geo.datav.aliyun.com/areas_v3/bound/100000_full_city.json) 估算，边界附近可能有偏差。
 - 首页列车插画为本项目生成。环境音由 [Soundscape](app/src/main/java/cn/focustrain/journey/Soundscape.kt) 实时生成 24 kHz 单声道 PCM，通过 [AudioTrack](https://developer.android.com/reference/android/media/AudioTrack) 流式播放。图标使用 Material Icons 及工程内矢量资源。

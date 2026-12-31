@@ -28,8 +28,9 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
+
+private val DURATION_PRESETS = listOf(5, 25, 45, 60)
 
 val smallScreen
     @Composable
@@ -61,7 +62,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        Store.get(this).sync()
+        val store = Store.get(this)
+        if (store.active != null) store.sync()
     }
 }
 
@@ -110,7 +112,7 @@ fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
     }
     SystemBars(LocalNight.current || (pure && t != null && !done && page.isEmpty()))
     var day by remember { mutableStateOf(LocalDate.now()) }
-    LaunchedEffect(t, tab, page) {
+    LaunchedEffect(Unit) {
         while (true) {
             day = LocalDate.now()
             delay(30000)
@@ -365,7 +367,7 @@ fun Home(s: Store, showUpdates: Boolean, handled: () -> Unit) {
             if (t == null) Deck(tab, updateBadge = s.updates.hasUpdate) { tab = it }
         }
     }
-    if (page.isNotEmpty()) Panels(page, s, progress, go)
+    if (page.isNotEmpty()) Panels(page, s, progress, stats, go)
 }
 
 @Composable
@@ -638,7 +640,7 @@ fun TimeChoice(s: Store, go: (String) -> Unit) {
                 Text(
                     if (m == 0 && s.route.track == null) "按车次"
                     else if (m == 0) "${s.route.trainDuration/60000} 分钟"
-                    else if (m in listOf(5, 25, 45, 60)) "自定义" else "$m 分钟",
+                    else if (m in DURATION_PRESETS) "自定义" else "$m 分钟",
                     color = Muted,
                     fontSize = 13.sp,
                     fontWeight = OpenMedium,
@@ -655,7 +657,7 @@ fun TimeChoice(s: Store, go: (String) -> Unit) {
                 .border(1.dp, Rule, CircleShape)
                 .padding(3.dp)
         ) {
-            listOf(5, 25, 45, 60).forEach { minutes ->
+            DURATION_PRESETS.forEach { minutes ->
                 val selected = m == minutes
                 val fill by
                     animateColorAsState(
@@ -713,7 +715,7 @@ fun Session(
         )
         if (done) {
             val stampDate =
-                (t.creditDate ?: localDay(t.end)).format(DateTimeFormatter.ofPattern("yy.MM.dd"))
+                (t.creditDate ?: localDay(t.end)).format(FMT_STAMP_DATE)
             val spec = cityStampSpec(r.b.city, r.b.province)
             Spacer(Modifier.height(12.dp))
             CityStampView(

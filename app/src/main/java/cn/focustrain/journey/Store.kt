@@ -202,12 +202,26 @@ class Store private constructor(val app: Application) {
         prefs.edit().putString("purpose", value.name).apply()
     }
 
+    @Volatile private var cachedAtlasHistory: List<Journey>? = null
+    @Volatile private var cachedAtlas: TravelAtlas? = null
+
+    internal fun cachedTravelAtlas(list: List<Journey>): TravelAtlas? =
+        if (cachedAtlasHistory === list) cachedAtlas else null
+
+    internal fun resolveTravelAtlas(list: List<Journey>): TravelAtlas {
+        cachedTravelAtlas(list)?.let { return it }
+        val built = buildResolvedAtlas(list)
+        cachedAtlasHistory = list
+        cachedAtlas = built
+        return built
+    }
+
     suspend fun suggest(origin: Station, budget: Int) =
         withContext(Dispatchers.Default) {
             timetable
                 .suggestions(origin.name, budget, byName.keys)
                 .asSequence()
-                .filter { planner.find(origin, byName.getValue(it.station)) != null }
+                .filter { planner.canReach(origin, byName.getValue(it.station)) }
                 .take(24)
                 .toList()
         }

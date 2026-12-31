@@ -132,8 +132,8 @@ internal class Soundscape(seed: Int) {
                             1 -> rain()
                             else -> sea()
                         }
-                    // Smooth equal-power crossfade, including fast reselection.
-                    sum += sample * sqrt(gain)
+                    // Smooth equal-power crossfade; skip sqrt in steady state (99.9% of samples).
+                    sum += if (gain >= 1f) sample else sample * sqrt(gain)
                 }
             }
             val level = sum * .37f

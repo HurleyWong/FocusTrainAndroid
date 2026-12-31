@@ -1,12 +1,12 @@
 package cn.focustrain.journey
 
-import com.google.gson.JsonParser
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.net.URL
 import java.security.MessageDigest
 import javax.net.ssl.HttpsURLConnection
+import org.json.JSONObject
 
 private const val REPO = "HurleyWong/FocusTrainAndroid"
 internal const val RELEASES = "https://github.com/$REPO/releases"
@@ -48,33 +48,41 @@ internal data class Release(
 
     companion object {
         fun parse(body: String): Release {
-            val json = JsonParser.parseString(body).asJsonObject
-            val tag = json["tag_name"].asString
+            val json = JSONObject(body)
+            val tag = json.getString("tag_name")
             require(
-                tag.startsWith("v") && !json["draft"].asBoolean && !json["prerelease"].asBoolean
+                tag.startsWith("v") &&
+                    json.get("draft") === java.lang.Boolean.FALSE &&
+                    json.get("prerelease") === java.lang.Boolean.FALSE
             )
             val version = tag.drop(1)
             require(versionPattern.matches(version))
-            val assets = json.getAsJsonArray("assets").map { it.asJsonObject }
-            val asset =
-                assets.firstOrNull {
-                    it["state"].asString == "uploaded" &&
-                        it["name"].asString in
-                            listOf("FocusTrain-$version-preview.apk", "FocusTrain-$version.apk")
-                } ?: throw UpdateProblem("该版本还没有可下载的 Android 安装包，请稍后检查。")
-            val digest = asset.get("digest")?.takeUnless { it.isJsonNull }?.asString.orEmpty()
+            val assetsArray = json.getJSONArray("assets")
+            val validNames = listOf("FocusTrain-$version-preview.apk", "FocusTrain-$version.apk")
+            var asset: JSONObject? = null
+            for (i in 0 until assetsArray.length()) {
+                val candidate = assetsArray.getJSONObject(i)
+                if (
+                    candidate.optString("state") == "uploaded" &&
+                        candidate.optString("name") in validNames
+                ) {
+                    asset = candidate
+                    break
+                }
+            }
+            val chosen =
+                asset ?: throw UpdateProblem("该版本还没有可下载的 Android 安装包，请稍后检查。")
+            val digest =
+                if (chosen.isNull("digest")) "" else chosen.optString("digest", "")
             if (!digest.startsWith("sha256:")) throw UpdateProblem("缺少安装包校验信息，请稍后再试。")
+            val bodyText = if (json.isNull("body")) "" else json.optString("body", "")
             val release =
                 Release(
                     version,
-                    asset["name"].asString,
-                    asset["size"].asLong,
+                    chosen.getString("name"),
+                    chosen.getLong("size"),
                     digest.removePrefix("sha256:"),
-                    json
-                        .get("body")
-                        ?.takeUnless { it.isJsonNull }
-                        ?.asString
-                        .orEmpty()
+                    bodyText
                         .lineSequence()
                         .map { it.trim() }
                         .filter { it.startsWith("- ") || it.startsWith("* ") }
@@ -82,7 +90,7 @@ internal data class Release(
                         .joinToString("\n") { "• " + it.drop(2).replace("**", "").replace("`", "") }
                         .take(800),
                 )
-            require(asset["browser_download_url"].asString == release.url)
+            require(chosen.getString("browser_download_url") == release.url)
             return release
         }
     }

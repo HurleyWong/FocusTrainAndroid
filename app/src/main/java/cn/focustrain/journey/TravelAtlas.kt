@@ -53,12 +53,15 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import java.io.File
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.concurrent.Executors
 import kotlin.math.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+
+private val ATLAS_SANS_BOLD: Typeface by lazy { Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
+private val ATLAS_MONO_BOLD: Typeface by lazy { Typeface.create(Typeface.MONOSPACE, Typeface.BOLD) }
 
 enum class AtlasStyle(val title: String) {
     PAPER("极简纸墨"),
@@ -295,7 +298,7 @@ fun buildTravelAtlas(
         cityStats.getOrPut(j.route.a.city) { ArrayList() }.add(j.route.a to null)
     }
 
-    val fmt = DateTimeFormatter.ofPattern("yy.MM.dd")
+    val fmt = FMT_STAMP_DATE
     val nodes =
         cityStats.entries
             .map { (city, entries) ->
@@ -390,61 +393,34 @@ internal fun Store.buildResolvedAtlas(history: List<Journey>): TravelAtlas {
 
 @Composable
 fun rememberTravelAtlas(s: Store): TravelAtlas? {
+    val history = s.history
+    val cached = s.cachedTravelAtlas(history)
     val atlas by
-        produceState<TravelAtlas?>(null, s.history) {
-            value = withContext(Dispatchers.Default) { s.buildResolvedAtlas(s.history) }
+        produceState<TravelAtlas?>(cached, history) {
+            value = cached ?: withContext(Dispatchers.Default) { s.resolveTravelAtlas(history) }
         }
-    return atlas
+    return cached ?: atlas
 }
 
-/**
- * Draws the China basemap, graticule, all traveled railway corridors, city nodes, and collision-free
- * city labels inside [bounds] on any [NativeCanvas] (used for both live Compose view & exported PNG).
- */
-internal fun drawTravelAtlasMap(
+internal data class AtlasBasemap(val image: Bitmap, val unit: Double, val cx: Float, val cy: Float)
+
+private fun drawAtlasTerrain(
     canvas: NativeCanvas,
     bounds: RectF,
-    atlas: TravelAtlas,
     terrain: Array<NativePath>?,
     palette: AtlasPalette,
-    chinaWide: Boolean,
+    mid: Place,
+    cosLat: Double,
+    unit: Double,
+    cx: Float,
+    cy: Float,
     densityPx: Float,
-    camera: Camera = Camera(),
-    showScaleAndCompass: Boolean = false,
 ) {
-    val w = bounds.width()
-    val h = bounds.height()
-    if (w <= 1f || h <= 1f) return
-
-    val minLat = if (chinaWide || atlas.isEmpty) CHINA_MIN_LAT else atlas.minLat
-    val maxLat = if (chinaWide || atlas.isEmpty) CHINA_MAX_LAT else atlas.maxLat
-    val minLon = if (chinaWide || atlas.isEmpty) CHINA_MIN_LON else atlas.minLon
-    val maxLon = if (chinaWide || atlas.isEmpty) CHINA_MAX_LON else atlas.maxLon
-    val mid = Place("", (minLat + maxLat) / 2.0, (minLon + maxLon) / 2.0)
-    val cosLat = cos(Math.toRadians(mid.lat))
-
-    val fit =
-        min(
-            w * 0.84 / max(0.2, (maxLon - minLon) * cosLat),
-            h * 0.82 / max(0.2, maxLat - minLat),
-        )
-    val unit = fit * camera.zoom
-    val cx = bounds.centerX() + camera.pan.x
-    val cy = bounds.centerY() + camera.pan.y
-
-    fun px(lon: Double): Float = cx + ((lon - mid.lon) * unit * cosLat).toFloat()
-    fun py(lat: Double): Float = cy + ((mid.lat - lat) * unit).toFloat()
-
-    canvas.save()
-    canvas.clipRect(bounds)
-
-    // 1. Water background
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     paint.style = Paint.Style.FILL
     paint.color = palette.mapWater
     canvas.drawRect(bounds, paint)
 
-    // 2. China Terrain (land, lakes, major rivers)
     if (terrain != null && unit > 0) {
         canvas.save()
         val m = Matrix()
@@ -481,6 +457,102 @@ internal fun drawTravelAtlasMap(
             }
         }
         canvas.restore()
+    }
+}
+
+private fun rasterizeAtlasTerrain(
+    width: Int,
+    height: Int,
+    terrain: Array<NativePath>,
+    palette: AtlasPalette,
+    mid: Place,
+    cosLat: Double,
+    unit: Double,
+    cx: Float,
+    cy: Float,
+    densityPx: Float,
+): AtlasBasemap {
+    val bitmap =
+        Bitmap.createBitmap(
+            width.coerceAtLeast(1),
+            height.coerceAtLeast(1),
+            Bitmap.Config.RGB_565,
+        )
+    val canvas = NativeCanvas(bitmap)
+    drawAtlasTerrain(
+        canvas = canvas,
+        bounds = RectF(0f, 0f, width.toFloat(), height.toFloat()),
+        terrain = terrain,
+        palette = palette,
+        mid = mid,
+        cosLat = cosLat,
+        unit = unit,
+        cx = cx,
+        cy = cy,
+        densityPx = densityPx,
+    )
+    return AtlasBasemap(bitmap, unit, cx, cy)
+}
+
+/**
+ * Draws the China basemap, graticule, all traveled railway corridors, city nodes, and collision-free
+ * city labels inside [bounds] on any [NativeCanvas] (used for both live Compose view & exported PNG).
+ */
+internal fun drawTravelAtlasMap(
+    canvas: NativeCanvas,
+    bounds: RectF,
+    atlas: TravelAtlas,
+    terrain: Array<NativePath>?,
+    palette: AtlasPalette,
+    chinaWide: Boolean,
+    densityPx: Float,
+    camera: Camera = Camera(),
+    showScaleAndCompass: Boolean = false,
+    cachedBasemap: AtlasBasemap? = null,
+) {
+    val w = bounds.width()
+    val h = bounds.height()
+    if (w <= 1f || h <= 1f) return
+
+    val minLat = if (chinaWide || atlas.isEmpty) CHINA_MIN_LAT else atlas.minLat
+    val maxLat = if (chinaWide || atlas.isEmpty) CHINA_MAX_LAT else atlas.maxLat
+    val minLon = if (chinaWide || atlas.isEmpty) CHINA_MIN_LON else atlas.minLon
+    val maxLon = if (chinaWide || atlas.isEmpty) CHINA_MAX_LON else atlas.maxLon
+    val mid = Place("", (minLat + maxLat) / 2.0, (minLon + maxLon) / 2.0)
+    val cosLat = cos(Math.toRadians(mid.lat))
+
+    val fit =
+        min(
+            w * 0.84 / max(0.2, (maxLon - minLon) * cosLat),
+            h * 0.82 / max(0.2, maxLat - minLat),
+        )
+    val unit = fit * camera.zoom
+    val cx = bounds.centerX() + camera.pan.x
+    val cy = bounds.centerY() + camera.pan.y
+
+    fun px(lon: Double): Float = cx + ((lon - mid.lon) * unit * cosLat).toFloat()
+    fun py(lat: Double): Float = cy + ((mid.lat - lat) * unit).toFloat()
+
+    canvas.save()
+    canvas.clipRect(bounds)
+
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    // 1-2. Water + China Terrain (use cached RGB_565 bitmap for interactive 60fps gestures)
+    if (cachedBasemap != null) {
+        paint.style = Paint.Style.FILL
+        paint.color = palette.mapWater
+        canvas.drawRect(bounds, paint)
+        val scale = (unit / cachedBasemap.unit).toFloat()
+        val tx = cx - cachedBasemap.cx * scale
+        val ty = cy - cachedBasemap.cy * scale
+        val bmMatrix = Matrix().apply {
+            setScale(scale, scale)
+            postTranslate(tx, ty)
+        }
+        canvas.drawBitmap(cachedBasemap.image, bmMatrix, Paint(Paint.FILTER_BITMAP_FLAG))
+    } else {
+        drawAtlasTerrain(canvas, bounds, terrain, palette, mid, cosLat, unit, cx, cy, densityPx)
     }
 
     // 3. Subtle cartographic graticule lines (lat/lon grid)
@@ -545,7 +617,7 @@ internal fun drawTravelAtlasMap(
     val padEdge = 10f * densityPx
     val textPaint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            typeface = ATLAS_SANS_BOLD
             textAlign = Paint.Align.CENTER
             textSize = 11.2f * densityPx
         }
@@ -632,7 +704,7 @@ internal fun drawTravelAtlasMap(
         val scaleLabel =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.muted
-                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                typeface = ATLAS_MONO_BOLD
                 textSize = 9.5f * densityPx
             }
         val labelW = scaleLabel.measureText(scaleText)
@@ -670,7 +742,7 @@ internal fun drawTravelAtlasMap(
         val nPaint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.ink
-                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                typeface = ATLAS_MONO_BOLD
                 textAlign = Paint.Align.CENTER
                 textSize = 10f * densityPx
             }
@@ -713,9 +785,9 @@ fun renderTravelAtlasPoster(
     canvas.drawRoundRect(cardRect, cardRadius, cardRadius, fillPaint)
     canvas.drawRoundRect(cardRect, cardRadius, cardRadius, borderPaint)
 
-    val sansBold = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    val sansBold = ATLAS_SANS_BOLD
     val sansNorm = Typeface.DEFAULT
-    val monoBold = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+    val monoBold = ATLAS_MONO_BOLD
 
     // 2. Editorial Masthead Header
     val leftX = 112f
@@ -761,7 +833,7 @@ fun renderTravelAtlasPoster(
     canvas.drawText("我的火车旅行路线图", leftX + 88f, 182f, titlePaint)
 
     // Date range pill on top right
-    val fmt = DateTimeFormatter.ofPattern("yyyy.MM.dd")
+    val fmt = FMT_ATLAS_DATE
     val dateRange =
         when {
             atlas.firstDate != null && atlas.lastDate != null && atlas.firstDate != atlas.lastDate ->
@@ -1057,6 +1129,46 @@ fun TravelAtlasCanvas(
         camera = camera.transform(anchor - origin, drag, factor, 18f, limit)
     }
 
+    // Offscreen RGB_565 cache of the 37k-vertex China terrain so pinch/pan stays 60fps.
+    val basemap by
+        key(atlas, chinaWide, palette, sizePx) {
+            produceState<AtlasBasemap?>(null, terrain, camera, densityPx) {
+                if (sizePx.width <= 0 || sizePx.height <= 0 || terrain == null) return@produceState
+                if (value != null) delay(48)
+                val minLat = if (chinaWide || atlas.isEmpty) CHINA_MIN_LAT else atlas.minLat
+                val maxLat = if (chinaWide || atlas.isEmpty) CHINA_MAX_LAT else atlas.maxLat
+                val minLon = if (chinaWide || atlas.isEmpty) CHINA_MIN_LON else atlas.minLon
+                val maxLon = if (chinaWide || atlas.isEmpty) CHINA_MAX_LON else atlas.maxLon
+                val mid = Place("", (minLat + maxLat) / 2.0, (minLon + maxLon) / 2.0)
+                val cosLat = cos(Math.toRadians(mid.lat))
+                val fit =
+                    min(
+                        sizePx.width * 0.84 / max(0.2, (maxLon - minLon) * cosLat),
+                        sizePx.height * 0.82 / max(0.2, maxLat - minLat),
+                    )
+                val unit = fit * camera.zoom
+                val marginX = if (interactive) sizePx.width / 8 else 0
+                val marginY = if (interactive) sizePx.height / 8 else 0
+                val cx = sizePx.width / 2f + camera.pan.x + marginX
+                val cy = sizePx.height / 2f + camera.pan.y + marginY
+                value =
+                    withContext(Dispatchers.Default) {
+                        rasterizeAtlasTerrain(
+                            width = sizePx.width + marginX * 2,
+                            height = sizePx.height + marginY * 2,
+                            terrain = terrain!!,
+                            palette = palette,
+                            mid = mid,
+                            cosLat = cosLat,
+                            unit = unit,
+                            cx = cx,
+                            cy = cy,
+                            densityPx = densityPx,
+                        )
+                    }
+            }
+        }
+
     val gestures =
         if (interactive)
             Modifier.pointerInput(atlas, chinaWide, sizePx) {
@@ -1066,6 +1178,7 @@ fun TravelAtlasCanvas(
             }
         else Modifier
 
+    val boundsRect = remember { RectF() }
     Box(
         modifier
             .clipToBounds()
@@ -1073,10 +1186,11 @@ fun TravelAtlasCanvas(
             .then(gestures)
     ) {
         Canvas(Modifier.fillMaxSize()) {
+            boundsRect.set(0f, 0f, size.width, size.height)
             drawIntoCanvas { c ->
                 drawTravelAtlasMap(
                     canvas = c.nativeCanvas,
-                    bounds = RectF(0f, 0f, size.width, size.height),
+                    bounds = boundsRect,
                     atlas = atlas,
                     terrain = terrain,
                     palette = palette,
@@ -1084,6 +1198,7 @@ fun TravelAtlasCanvas(
                     densityPx = densityPx,
                     camera = camera,
                     showScaleAndCompass = interactive,
+                    cachedBasemap = basemap,
                 )
             }
         }

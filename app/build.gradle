@@ -17,16 +17,35 @@ android {
         versionName appVersion.VERSION_NAME
     }
     buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
         preview {
             initWith release
             signingConfig signingConfigs.debug
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
             matchingFallbacks = ['release']
         }
     }
-    androidResources { noCompress += "atlas" }
+    androidResources {
+        noCompress += "atlas"
+        localeFilters += ['zh', 'zh-rCN', 'en']
+    }
+    packaging {
+        resources {
+            excludes += [
+                'META-INF/androidx/**',
+                'META-INF/*.version',
+                'META-INF/version-control-info.textproto',
+                'META-INF/LICENSE*',
+                'META-INF/NOTICE*',
+                'kotlin/*.kotlin_builtins',
+                'kotlin/**/*.kotlin_builtins',
+                'DebugProbesKt.bin',
+            ]
+        }
+    }
     buildFeatures { compose true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -40,6 +59,6 @@ dependencies {
     implementation 'androidx.compose.material:material-icons-extended:1.7.8'
     implementation 'androidx.activity:activity-compose:1.11.0'
     implementation 'androidx.work:work-runtime:2.11.0'
-    implementation 'com.google.code.gson:gson:2.11.0'
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }

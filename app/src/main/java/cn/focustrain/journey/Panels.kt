@@ -22,17 +22,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.*
 import androidx.core.net.toUri
 import java.time.*
-import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 fun date(t: Journey): String =
     Instant.ofEpochMilli(t.stoppedAt ?: t.end)
         .atZone(ZoneId.systemDefault())
-        .format(DateTimeFormatter.ofPattern("yyyy.MM.dd   HH:mm"))
+        .format(FMT_TICKET_DATE)
 
 @Composable
-fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
+fun Panels(page: String, s: Store, progress: Double, stats: Progress, go: (String) -> Unit) {
     val context = LocalContext.current
     val r = s.route
     val close = { go("") }
@@ -159,6 +158,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                                     }
                                 }
                         }
+                    val groupedMatches = remember(matches) { matches.groupBy { it.city } }
                     Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
                         SearchBox(query, "城市、省份、站名、拼音或车站代码") { query = it }
                     }
@@ -178,9 +178,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                                     modifier = Modifier.padding(top = 12.dp),
                                 )
                             }
-                        matches
-                            .groupBy { it.city }
-                            .forEach { (city, stations) ->
+                        groupedMatches.forEach { (city, stations) ->
                                 item {
                                     Text(
                                         city + "  ·  " + stations.first().province,
@@ -320,6 +318,24 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                                 }
                                 .padding(vertical = 5.dp),
                     )
+                    val calls =
+                        remember(r) {
+                            if (r.track == null) emptyMap()
+                            else
+                                s.cities.groups(
+                                    listOf(r.a.name) + r.train?.stops.orEmpty() + r.b.name
+                                )
+                        }
+                    val passing =
+                        remember(r, nearby, calls) {
+                            if (r.track == null) emptyMap()
+                            else
+                                s.cities.groups(nearby.map { it.first.name }).filterKeys {
+                                    it !in calls
+                                }
+                        }
+                    val callEntries = remember(calls) { calls.entries.toList() }
+                    val passingEntries = remember(passing) { passing.entries.toList() }
                     LazyColumn(
                         Modifier.fillMaxWidth().weight(1f),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
@@ -340,17 +356,9 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                             )
                         }
                         if (r.track != null) {
-                            val calls =
-                                s.cities.groups(
-                                    listOf(r.a.name) + r.train?.stops.orEmpty() + r.b.name
-                                )
-                            val passing =
-                                s.cities.groups(nearby.map { it.first.name }).filterKeys {
-                                    it !in calls
-                                }
                             item { SectionTitle("沿途城市 · 小红书") }
                             itemsIndexed(
-                                calls.entries.toList(),
+                                callEntries,
                                 key = { _, entry -> entry.key.name },
                             ) { index, (city, names) ->
                                 val role =
@@ -360,14 +368,14 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                                         r.b.name in names -> "到达"
                                         else -> "经停"
                                     }
-                                CityCell(city, role, names, index == 0, index == calls.size - 1) {
+                                CityCell(city, role, names, index == 0, index == callEntries.size - 1) {
                                     explore(city)
                                 }
                             }
-                            if (passing.isNotEmpty()) {
+                            if (passingEntries.isNotEmpty()) {
                                 item { SectionTitle("线路附近") }
                                 itemsIndexed(
-                                    passing.entries.toList(),
+                                    passingEntries,
                                     key = { _, entry -> entry.key.name },
                                 ) { index, (city, names) ->
                                     CityCell(
@@ -375,7 +383,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                                         "附近",
                                         names,
                                         index == 0,
-                                        index == passing.size - 1,
+                                        index == passingEntries.size - 1,
                                     ) {
                                         explore(city)
                                     }
@@ -384,7 +392,7 @@ fun Panels(page: String, s: Store, progress: Double, go: (String) -> Unit) {
                         }
                     }
                 }
-                "history" -> Wallet(s, Progress(s.history, LocalDate.now(), s.goals), close)
+                "history" -> Wallet(s, stats, close)
                 "time" ->
                     Column(
                         Modifier.widthIn(max = 600.dp)

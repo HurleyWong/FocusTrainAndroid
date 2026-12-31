@@ -1,17 +1,24 @@
 package cn.focustrain.journey
 
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.*
 
+internal val FMT_STAMP_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("yy.MM.dd")
+internal val FMT_TICKET_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd   HH:mm")
+internal val FMT_ATLAS_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy.MM.dd")
+
+internal fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+    val dy = Math.toRadians(lat2 - lat1)
+    val dx = Math.toRadians(lon2 - lon1)
+    val sDy = sin(dy * 0.5)
+    val sDx = sin(dx * 0.5)
+    val h = sDy * sDy + cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sDx * sDx
+    return 12742.0 * asin(sqrt(h.coerceIn(0.0, 1.0)))
+}
+
 data class Place(val name: String, val lat: Double, val lon: Double) {
-    fun distance(other: Place): Double {
-        val dy = Math.toRadians(other.lat - lat)
-        val dx = Math.toRadians(other.lon - lon)
-        val h =
-            sin(dy / 2).pow(2) +
-                cos(Math.toRadians(lat)) * cos(Math.toRadians(other.lat)) * sin(dx / 2).pow(2)
-        return 12742 * asin(sqrt(h.coerceIn(0.0, 1.0)))
-    }
+    fun distance(other: Place): Double = haversineKm(lat, lon, other.lat, other.lon)
 
     fun between(other: Place, f: Double) =
         Place("", lat + (other.lat - lat) * f, lon + (other.lon - lon) * f)
@@ -28,8 +35,15 @@ data class Station(
     val name
         get() = point.name
 
-    fun matches(query: String) =
-        listOf(name, code, city, province, spelling).any { it.contains(query.trim(), true) }
+    fun matches(query: String): Boolean {
+        val q = query.trim()
+        if (q.isEmpty()) return true
+        return name.contains(q, true) ||
+            code.contains(q, true) ||
+            city.contains(q, true) ||
+            province.contains(q, true) ||
+            spelling.contains(q, true)
+    }
 
     companion object {
         fun parse(line: String): Station {
