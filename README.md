@@ -2,9 +2,9 @@
 
 把一次专注变成一趟火车旅行。选好车次，戴上耳机，列车就会随着倒计时沿地图前进。到站后，你会得到一张记录这次专注的纪念车票。
 
-**[下载 v0.0.9 预览版 APK](https://github.com/HurleyWong/FocusTrainAndroid/releases/download/v0.0.9/FocusTrain-0.0.9-preview.apk)** · [版本记录](https://github.com/HurleyWong/FocusTrainAndroid/releases) · [从源码构建](#从源码构建)
+**[下载 v0.0.10 预览版 APK](https://github.com/HurleyWong/FocusTrainAndroid/releases/download/v0.0.10/FocusTrain-0.0.10-preview.apk)** · [版本记录](https://github.com/HurleyWong/FocusTrainAndroid/releases) · [从源码构建](#从源码构建)
 
-适用于 Android 10 及以上设备。安装包约 7.7 MiB（较 v0.0.8 瘦身 67.4%），使用测试证书签名。核心计时、地图与车次查询可离线使用。
+适用于 Android 10 及以上设备。安装包约 7.7 MiB，使用测试证书签名。核心计时、地图、白噪音合成与车次查询均可离线使用。
 
 | 规划旅程 | 按时长找站 | 旅行足迹 |
 |:---:|:---:|:---:|
@@ -20,6 +20,12 @@
 | 途中地图 | 纯净模式 | 深色首页 |
 |:---:|:---:|:---:|
 | ![列车位置与进度](screenshots/journey.png) | ![纯净计时](screenshots/minimal.png) | ![深色主题](screenshots/dark.png) |
+
+## v0.0.10 48 kHz 立体声白噪音重构与 9 种旅途声景
+
+- **全新 48 kHz 立体声实时合成引擎**　由旧版 24 kHz 单声道全面升级为 Android 原生 **48 kHz 真立体声**（零重采样、低底噪）；引入 Paul Kellet 七阶粉红噪声、二阶谐振 Biquad 滤波器、6 声部复音 Minnaert 水滴/气泡池、18 Hz 隔直器、温和耳机自然串馈与平滑软限幅，所有 9 套声景均按 `-19.3 ± 0.3 dBFS` 统一响度校准，切换平滑无爆音，暂停/停止自动淡出无咔哒声。
+- **扩展至 9 种旅途与自然白噪音（+静音）**　新增 **夜雨列车**（卧铺柔和铁轨+窗畔雨滴）、**壁炉炭火**（暖木火焰与火星噼啪）、**山林微风**（松涛立体声掠过林冠与树叶沙沙）、**山间溪流**（潺潺流水与石间气泡）、**夏夜虫鸣**（晚风与远野微鸣）、**深海棕噪**（低频包裹抗疲劳专注），并对原有 **铁轨声**（升级真实四拍双转向架节奏）、**细雨声**、**海浪声** 全面音质重构；全程纯数学实时合成，仅增 ~48 KiB 体积。
+- **点选即时试听与独立音量控制**　升级「旅途环境音」分组面板，未发车时点选任意声音即可即时立体声试听并实时对比切换；新增 10%–100% 独立音量调节滑块（平滑无拉链噪声），支持试听与旅途播放实时联动。
 
 ## v0.0.9 应用深度瘦身与全链路性能优化
 
@@ -94,7 +100,7 @@
 
 ### 时刻表与地图精度
 
-v0.0.9 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12-23 始发日期筛选，车次号、列车标识、始发站、终到站及站数已与 12306 公开查询结果核对。中间停站和时间来自 [Chinese Railway GTFS](https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261222-084124)。收录范围有限，实际开行和余票请通过应用内「查 12306」或 [铁路 12306](https://kyfw.12306.cn/otn/leftTicket/init) 确认。
+v0.0.10 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12-23 始发日期筛选，车次号、列车标识、始发站、终到站及站数已与 12306 公开查询结果核对。中间停站和时间来自 [Chinese Railway GTFS](https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261222-084124)。收录范围有限，实际开行和余票请通过应用内「查 12306」或 [铁路 12306](https://kyfw.12306.cn/otn/leftTicket/init) 确认。
 
 应用沿 OpenStreetMap 铁路网在可定位的经停站间分段寻路，无法分段时尝试在起终站间直接寻路。列车位置由专注进度和轨迹长度推算，可能与实际运营线路及里程有差异。应用不提供实时列车定位、出行导航或购票服务。
 
@@ -105,10 +111,10 @@ v0.0.9 内置 **682 个选站点**和 **7,746 趟列车**。时刻表按 2026-12
 可在 macOS 上运行以下命令核对下载文件，Linux 可使用 `sha256sum`。
 
 ```sh
-shasum -a 256 FocusTrain-0.0.9-preview.apk
+shasum -a 256 FocusTrain-0.0.10-preview.apk
 ```
 
-v0.0.9 的 SHA-256 校验值为 `f90af5bb1ebe252a2175f6ceb37cb7f1161ed06371e04c0fe84478563cf8e819`。
+v0.0.10 的 SHA-256 校验值为 `10b90e1c516fe6de5e36023df15f3722b727ebb20ba03d4cad278bcdcc45f695`。
 
 ## 从源码构建
 
@@ -154,4 +160,4 @@ adb install -r app/build/outputs/apk/preview/app-preview.apk
 - `points.tsv` 为上述 GTFS 的 3,289 个沿途参考点。站点位置数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，相关数据库按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。两份 TSV 均随源代码提供。
 - 区域中心参考 [city-geo](https://github.com/88250/city-geo)，随附 [MulanPSL-2.0](data/MulanPSL-2.0.txt)。`terrain.bin` 是从 [Natural Earth](https://www.naturalearthdata.com/) 公有领域陆地、湖泊、河流矢量数据裁剪并按二进制增量编码得到的离线几何数据。
 - [离线城市表](app/src/main/assets/cities.tsv) 覆盖 3,345 个不同站名，优先采用 [12306 车站表](https://kyfw.12306.cn/otn/resources/js/framework/station_name.js) 的城市字段。其余使用已有站表和 [DataV 城市边界](https://geo.datav.aliyun.com/areas_v3/bound/100000_full_city.json) 估算，边界附近可能有偏差。
-- 首页列车插画为本项目生成。环境音由 [Soundscape](app/src/main/java/cn/focustrain/journey/Soundscape.kt) 实时生成 24 kHz 单声道 PCM，通过 [AudioTrack](https://developer.android.com/reference/android/media/AudioTrack) 流式播放。图标使用 Material Icons 及工程内矢量资源。
+- 首页列车插画为本项目生成。环境音由 [Soundscape](app/src/main/java/cn/focustrain/journey/Soundscape.kt) 实时生成 48 kHz 立体声 PCM，通过 [AudioTrack](https://developer.android.com/reference/android/media/AudioTrack) 流式播放。图标使用 Material Icons 及工程内矢量资源。

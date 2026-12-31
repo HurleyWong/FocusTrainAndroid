@@ -151,7 +151,14 @@ class Store private constructor(val app: Application) {
     var minutes by mutableIntStateOf(prefs.getInt("min", 25))
         private set
 
-    var sound by mutableStateOf(Sound.valueOf(prefs.getString("sound", "RAIL")!!))
+    var sound by
+        mutableStateOf(
+            runCatching { Sound.valueOf(prefs.getString("sound", "RAIL")!!) }
+                .getOrDefault(Sound.RAIL)
+        )
+        private set
+
+    var soundVolume by mutableFloatStateOf(prefs.getFloat("sound_volume", 0.85f).coerceIn(0.1f, 1f))
         private set
 
     var active by mutableStateOf(prefs.getString("active", null)?.let { decode(JSONObject(it)) })
@@ -271,6 +278,13 @@ class Store private constructor(val app: Application) {
         sync()
     }
 
+    fun adjustVolume(value: Float) {
+        val clamped = value.coerceIn(0.1f, 1f)
+        soundVolume = clamped
+        Ambience.updateVolume(clamped)
+        prefs.edit().putFloat("sound_volume", clamped).apply()
+    }
+
     fun start() {
         if (
             active != null ||
@@ -386,6 +400,14 @@ class Arrival : BroadcastReceiver() {
 }
 
 class Ambience : Service() {
+    companion object {
+        @Volatile private var activePlayer: AmbientPlayer? = null
+
+        fun updateVolume(value: Float) {
+            activePlayer?.volume = value
+        }
+    }
+
     private var player: AmbientPlayer? = null
     private val handler = Handler(Looper.getMainLooper())
     private val playbackLock by lazy {
@@ -429,7 +451,15 @@ class Ambience : Service() {
             return START_NOT_STICKY
         }
         val output = player
-        if (output == null) player = AmbientPlayer(store.sound) else output.selected = store.sound
+        if (output == null) {
+            val created = AmbientPlayer(store.sound, store.soundVolume)
+            player = created
+            activePlayer = created
+        } else {
+            output.selected = store.sound
+            output.volume = store.soundVolume
+            activePlayer = output
+        }
         playbackLock.acquire(t.remaining(System.currentTimeMillis()) + 2000L)
         handler.removeCallbacks(check)
         check.run()
@@ -438,7 +468,9 @@ class Ambience : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(check)
+        if (activePlayer === player) activePlayer = null
         player?.close()
+        player = null
         if (playbackLock.isHeld) playbackLock.release()
         super.onDestroy()
     }

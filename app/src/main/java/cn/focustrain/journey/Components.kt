@@ -256,6 +256,7 @@ fun ActionCell(
     value: String = "",
     chosen: Boolean? = null,
     badgeTone: OpenBadgeTone? = null,
+    subtitle: String = "",
     tap: () -> Unit,
 ) {
     val night = LocalNight.current
@@ -267,8 +268,8 @@ fun ActionCell(
                 if (chosen == null) Modifier.clickable(onClick = tap)
                 else Modifier.selectable(chosen, role = Role.RadioButton, onClick = tap)
             )
-            .heightIn(min = if (smallScreen) 48.dp else 54.dp)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .heightIn(min = if (subtitle.isNotEmpty()) 58.dp else if (smallScreen) 48.dp else 54.dp)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -277,14 +278,25 @@ fun ActionCell(
         ) {
             Icon(icon, null, Modifier.size(18.dp), tint = iconTint)
         }
-        Text(
-            title,
-            fontSize = 15.sp,
-            fontWeight = OpenMedium,
-            letterSpacing = (-0.15).sp,
-            color = Ink,
-            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
-        )
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(
+                title,
+                fontSize = 15.sp,
+                fontWeight = OpenMedium,
+                letterSpacing = (-0.15).sp,
+                color = Ink,
+            )
+            if (subtitle.isNotEmpty()) {
+                Text(
+                    subtitle,
+                    fontSize = 12.sp,
+                    color = Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 1.dp),
+                )
+            }
+        }
         if (value.isNotEmpty()) {
             if (badgeTone != null) {
                 OpenBadge(value, badgeTone, modifier = Modifier.padding(end = 4.dp))

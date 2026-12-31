@@ -425,9 +425,15 @@ fun Primary(
 fun soundIcon(a: Sound) =
     when (a) {
         Sound.RAIL -> I.GraphicEq
-        Sound.MUTE -> Icons.AutoMirrored.Rounded.VolumeOff
+        Sound.NIGHT_TRAIN -> I.NightsStay
         Sound.RAIN -> I.WaterDrop
         Sound.SURF -> I.Waves
+        Sound.FIRE -> I.LocalFireDepartment
+        Sound.FOREST -> I.Forest
+        Sound.STREAM -> I.BubbleChart
+        Sound.NIGHT -> I.Bedtime
+        Sound.BROWN -> I.Air
+        Sound.MUTE -> Icons.AutoMirrored.Rounded.VolumeOff
     }
 
 @Composable

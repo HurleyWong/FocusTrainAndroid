@@ -86,11 +86,17 @@ enum class Vehicle(val title: String) {
     }
 }
 
-enum class Sound(val title: String) {
-    RAIL("铁轨声"),
-    RAIN("细雨声"),
-    SURF("海浪声"),
-    MUTE("静音"),
+enum class Sound(val title: String, val subtitle: String, val category: String) {
+    RAIL("铁轨声", "双转向架节律与温暖车厢低鸣", "旅途场景"),
+    NIGHT_TRAIN("夜雨列车", "卧铺柔和铁轨与窗畔细雨", "旅途场景"),
+    RAIN("细雨声", "立体声檐下雨幕与清脆水滴", "自然白噪"),
+    SURF("海浪声", "潮汐涌动与沙滩退浪沙沙", "自然白噪"),
+    FIRE("壁炉炭火", "暖木火焰低鸣与细碎火星", "自然白噪"),
+    FOREST("山林微风", "松涛穿林与树叶轻摇", "自然白噪"),
+    STREAM("山间溪流", "潺潺流水与石间清泉水泡", "自然白噪"),
+    NIGHT("夏夜虫鸣", "晚风轻拂与远野静谧虫鸣", "自然白噪"),
+    BROWN("深海棕噪", "温暖低频包裹 · 抗疲劳专注", "纯白噪音"),
+    MUTE("静音", "关闭旅途环境音", "静音"),
 }
 
 data class Route(
